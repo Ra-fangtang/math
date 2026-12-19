@@ -1,0 +1,24 @@
+name = "eg_cycles"
+version = "0.2.0"
+defaultTargets = ["Main", "EgLean"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "59eeb892afd065d2c2235b764388c2ea2f47e00b"
+
+[[lean_lib]]
+name = "Main"
+srcDir = "kernel"
+roots = ["Main","Defs","Reduction","Links","Width3Pieces","Intervals","Compatibility","GluePaths","Children","Single","Width3Main","Certificate","PieceCheck","PieceBook","Catalogue","PortDistance","CheckLabels","Sharp3Data","Sharp3Distance","Sharp3","Boundary","Sharp4Data","Sharp4Distance","Sharp4","Lifting","Collision","Dumbbell","Rings","Abelian","IsoEdges","IsoShape","IsoRules","IsoInduction","IsoMap","IsoTables","IsoNormalize","Classification","IsoUnique"]
+
+[[lean_lib]]
+name = "EgLeanTw4"
+srcDir = "reflection"
+precompileModules = true
+leanOptions = { relaxedAutoImplicit = false, maxSynthPendingDepth = 3 }
+
+[[lean_lib]]
+name = "EgLean"
+srcDir = "reflection"
+leanOptions = { relaxedAutoImplicit = false, maxSynthPendingDepth = 3 }

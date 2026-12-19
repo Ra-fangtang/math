@@ -1,0 +1,32 @@
+k=4 mode=all validated=2460 distinct=2460 placements=234360 first=234360
+progress=10000 pairs=50005000 after_filter=410072 hits=551
+progress=20000 pairs=200010000 after_filter=906456 hits=869
+progress=30000 pairs=450015000 after_filter=1166184 hits=1068
+progress=40000 pairs=800020000 after_filter=1649992 hits=1330
+progress=50000 pairs=1250025000 after_filter=1845840 hits=1443
+progress=60000 pairs=1800030000 after_filter=1997244 hits=1586
+progress=70000 pairs=2450035000 after_filter=2230428 hits=1727
+progress=80000 pairs=3200040000 after_filter=2535336 hits=1856
+progress=90000 pairs=4050045000 after_filter=2653896 hits=1925
+progress=100000 pairs=5000050000 after_filter=2714236 hits=2018
+progress=110000 pairs=6050055000 after_filter=2829084 hits=2065
+C32-only sample, child row@slots 1199@0123 1194@0423 mask=0 cycle 0 10 6 11 1 15 16 14 18 5 17 13 21 19 20 2 36 30 34 22 35 31 33 32 4 28 23 29 24 26 25 27
+progress=120000 pairs=7200060000 after_filter=2881464 hits=2161
+progress=130000 pairs=8450065000 after_filter=2917512 hits=2193
+progress=140000 pairs=9800070000 after_filter=2971960 hits=2274
+progress=150000 pairs=11250075000 after_filter=2998308 hits=2276
+progress=160000 pairs=12800080000 after_filter=3093036 hits=2303
+progress=170000 pairs=14450085000 after_filter=3155900 hits=2350
+progress=180000 pairs=16200090000 after_filter=3179556 hits=2381
+progress=190000 pairs=18050095000 after_filter=3213960 hits=2408
+progress=200000 pairs=20000100000 after_filter=3244020 hits=2417
+progress=210000 pairs=22050105000 after_filter=3264060 hits=2427
+progress=220000 pairs=24200110000 after_filter=3315756 hits=2435
+progress=230000 pairs=26450115000 after_filter=3334956 hits=2460
+candidate_pairs=27462421980 clean_clean_rejected=27459084912 after_filter=3337068
+additional_clean_clean_prunes=27321736
+union_rejections 8=1855536 16=2989920 32=83268
+edge_subset_rejections 4=2767764 8=8129544 16=2453544
+unions_by_child_count 0=1 1=234360 2=652356 3=50016 4=3888
+degree_eligible=13848665 legal_outputs=497813 distinct_outputs=2460 missing=0
+CLOSED

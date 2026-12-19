@@ -1,0 +1,11 @@
+**/.lake/
+**/__pycache__/
+*.py[cod]
+**/vendor/
+*.exe
+referee/check
+paper/*.aux
+paper/*.out
+paper/*.toc
+paper/*.log
+paper/*.synctex.gz

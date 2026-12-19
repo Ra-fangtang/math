@@ -1,0 +1,52 @@
+⚠ [2537/2713] Replayed Defs
+warning: kernel\Defs.lean: imports `Mathlib.Combinatorics.SimpleGraph.Acyclic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: kernel\Defs.lean: imports `Mathlib.Combinatorics.SimpleGraph.Finite` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: kernel\Defs.lean: imports `Mathlib.Tactic.Tauto` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: kernel\Defs.lean: imports `Mathlib.Tactic.FinCases` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+✔ [4893/5177] Built EgLeanTw4.Data (1.2s)
+✔ [6299/6619] Built EgLeanTw4.Data:c.o (586ms)
+✔ [6776/6798] Built EgLeanTw4.Data:dynlib (720ms)
+✔ [6777/6798] Built EgLeanTw4.Cert (4.1s)
+⚠ [6779/6798] Built EgLean.CycleGluing (5.0s)
+warning: reflection\EgLean\CycleGluing.lean: imports `Mathlib.Combinatorics.SimpleGraph.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: reflection\EgLean\CycleGluing.lean: imports `Mathlib.Combinatorics.SimpleGraph.Acyclic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: reflection\EgLean\CycleGluing.lean: imports `Mathlib.Combinatorics.SimpleGraph.Finite` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: reflection\EgLean\CycleGluing.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [6781/6798] Built EgLean.TreeDecomp (6.2s)
+warning: reflection\EgLean\TreeDecomp.lean: imports `Mathlib.Combinatorics.SimpleGraph.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: reflection\EgLean\TreeDecomp.lean: imports `Mathlib.Combinatorics.SimpleGraph.Acyclic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: reflection\EgLean\TreeDecomp.lean: imports `Mathlib.Combinatorics.SimpleGraph.Finite` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: reflection\EgLean\TreeDecomp.lean: imports `Mathlib.Combinatorics.SimpleGraph.Metric` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: reflection\EgLean\TreeDecomp.lean: imports `Mathlib.Data.Finset.Sort` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: reflection\EgLean\TreeDecomp.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+✔ [6783/6798] Built EgLeanTw4.Cert:c.o (3.6s)
+✔ [6784/6798] Built EgLeanTw4.Cert:dynlib (633ms)
+✔ [6785/6798] Built EgLeanTw4 (942ms)
+✔ [6787/6798] Built EgLeanTw4:c.o (151ms)
+✔ [6788/6798] Built EgLeanTw4:shared (626ms)
+⚠ [6789/6798] Built EgLean.TreeDecompOrder (5.5s)
+warning: reflection\EgLean\TreeDecompOrder.lean: imports `Mathlib.Data.List.Sort` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: reflection\EgLean\TreeDecompOrder.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: reflection/EgLean/TreeDecompOrder.lean:45:0: automatically included section variable(s) unused in theorem `EgLean.inducedCompOf_isInducedComp`:
+  [Fintype V]
+  [DecidableRel G.Adj]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype V] [DecidableRel G.Adj] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: reflection/EgLean/TreeDecompOrder.lean:102:0: automatically included section variable(s) unused in theorem `EgLean.isInducedComp_disjoint_no_edge`:
+  [Fintype V]
+  [DecidableEq V]
+  [DecidableRel G.Adj]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype V] [DecidableEq V] [DecidableRel G.Adj] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+⚠ [6791/6798] Built EgLean.Treewidth4Helpers (12s)
+warning: reflection\EgLean\Treewidth4Helpers.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [6793/6798] Built EgLean.Treewidth4Core (16s)
+warning: reflection\EgLean\Treewidth4Core.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [6795/6798] Built EgLean.Treewidth4Sound (58s)
+warning: reflection\EgLean\Treewidth4Sound.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+✔ [6797/6798] Built EgLean.Bridge (4.0s)
+Build completed successfully (6798 jobs).

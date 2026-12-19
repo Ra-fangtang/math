@@ -1,0 +1,32 @@
+import Main
+import EgLean
+open scoped Classical
+
+#check erdos_gyarfas_tw3
+#check EG.Pieces.classification_unique
+#check sharp3_verified
+#check sharp4_verified
+#check EG.Voltage.theorem_C
+#check EG.treewidth_iff_reflection
+#check EG.cycle_iff_reflection
+#check EgLean.checkTw4Closure_sound
+#check erdos_gyarfas_tw4_of_check
+#check EgLean.Tw4.tw4_closure_certified
+#check EgLean.erdos_gyarfas_treewidth_le_four
+#check erdos_gyarfas_tw4
+
+section
+variable {V : Type*} [Fintype V] [DecidableEq V] [Nonempty V]
+variable (G : SimpleGraph V) (hd : ∀ v, 3 ≤ G.degree v)
+include hd in
+example (hw : HasTreewidthLe G 3) :
+    HasSimpleCycleOfLen G 4 ∨ HasSimpleCycleOfLen G 8 ∨ HasSimpleCycleOfLen G 16 :=
+  erdos_gyarfas_tw3 G hd hw
+
+include hd in
+example (hw : HasTreewidthLe G 4) :
+    HasSimpleCycleOfLen G 4 ∨ HasSimpleCycleOfLen G 8 ∨
+    HasSimpleCycleOfLen G 16 ∨ HasSimpleCycleOfLen G 32 :=
+  erdos_gyarfas_tw4 G hd hw
+end
+

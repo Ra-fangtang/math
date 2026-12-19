@@ -1,0 +1,6 @@
+U/n <= 1/28 W/n <= 3/4 upper 43/224 lower 3/14 gap 5/224
+separator coefficients: 41232 < 42000, scaled 63000
+threshold stress cases 524288
+all half-active patterns r=3..10 1194 explicit simple lifts 80092
+abstract disjoint path closure cases 35937
+shared-centre graph, only cycles [[0, 1, 2], [0, 3, 4]] edges [(0, 1), (0, 2), (0, 3), (0, 4), (1, 2), (3, 4), (1, 5), (2, 6), (3, 7), (4, 8)]

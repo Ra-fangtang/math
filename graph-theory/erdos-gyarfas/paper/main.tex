@@ -1,0 +1,791 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usepackage[margin=1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Sharp Power-of-Two Cycle Bounds for the Erdős–Gyárfás Conjecture at Treewidth at Most Four, Abelian Lifts, and Triangle-Replaced Expanders}}
+
+\usetikzlibrary{positioning,calc}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\DeclareMathOperator{\tw}{tw}
+\DeclareMathOperator{\pw}{pw}
+\DeclareMathOperator{\diam}{diam}
+\DeclareMathOperator{\depth}{depth}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Ccyc}[1]{C_{#1}}
+
+\title[Sharp Power-of-Two Cycle Bounds at Treewidth at Most Four]{Sharp Power-of-Two Cycle Bounds for the Erd\H{o}s--Gy\'arf\'as Conjecture\\ at Treewidth at Most Four, Abelian Lifts, and Triangle-Replaced Expanders}
+
+% The repository edition is unsigned.
+\date{December 2026}
+
+\subjclass[2020]{05C38, 05C83, 05C75, 05C48}
+\keywords{Erd\H{o}s--Gy\'arf\'as conjecture, power-of-two cycles, treewidth, graph isomorphism classification, abelian voltage graphs, edge expansion, Lean~4 formal verification}
+
+\begin{document}
+
+\begin{abstract}
+The Erd\H{o}s--Gy\'arf\'as conjecture asserts that every nonempty finite simple undirected graph with minimum degree at least $3$ contains a simple cycle whose length is a power of two. We determine sharp upper bounds on the shortest power-of-two cycle length for graphs of small treewidth, imposing no restrictions on planarity, regularity, girth, connectivity, or order.
+
+First, every nonempty finite simple graph $G$ satisfying $\delta(G)\ge 3$ and $\tw(G)\le 3$ contains $\Ccyc{4}$, $\Ccyc{8}$, or $\Ccyc{16}$. More precisely, every boundary-partitioned width-$3$ piece avoiding $\Ccyc{4},\Ccyc{8},\Ccyc{16}$ has exactly $3$ terminals, at most $15$ interior vertices, and is terminal-preserving isomorphic to a unique graph in an explicit catalogue of $18$ pairwise non-isomorphic graphs. The bound $16$ is attained by a connected cubic graph on $60$ vertices of treewidth $3$.
+
+Second, every nonempty finite simple graph $G$ satisfying $\delta(G)\ge 3$ and $\tw(G)\le 4$ contains $\Ccyc{4}$, $\Ccyc{8}$, $\Ccyc{16}$, or $\Ccyc{32}$. This is proved via a finite closure enumeration yielding exactly $2{,}460$ admissible boundary pieces ($30$ with $3$ terminals and interior order at most $15$; $2{,}430$ with $4$ terminals and interior order at most $30$; none with fewer than $3$ terminals). The bound $32$ is attained by a connected cubic graph on $122$ vertices of exact treewidth $4$. Consequently, every counterexample to the unrestricted Erd\H{o}s--Gy\'arf\'as conjecture has $\tw(G)\ge 5$, and every component obtained by deleting a cut vertex (together with that cut vertex) also has treewidth at least $5$.
+
+We also establish two complementary structural results. For any $L=2^r$ ($r\ge 2$) and any nonempty finite simple $L$-regular graph $Q$, every abelian lift of the cubic $L$-cycle replacement of $Q$ contains a simple cycle of length $L$, $4L$, or $8L$, and the bound $8L$ is sharp for every $L$ even among connected finite cyclic lifts. Replacing each vertex of an $\alpha$-edge-expanding graph $H$ (maximum degree $\Delta$, order $n$) by a disjoint triangle under an unshared-corner attachment condition produces a simple cycle of every integer length in $[24D+12,\,4t/3]$, where $\rho=\alpha/\Delta$, $D=2\lceil\log n/\log(1+\rho/8)\rceil$, and $t=\lfloor \rho n/32\rfloor$, yielding a sublinear balanced separator for pairwise-disjoint triangle-centre quotients.
+
+We formalize both global treewidth bounds in Lean~4 with Mathlib. The width-$3$ bound and the unique terminal-preserving classification, both sharpness examples, and the abelian-lift upper bound use only standard axioms. At width~$4$ a kernel-checked soundness theorem reduces the global bound to one Boolean check on a table of $2{,}460$ pieces. We discharge that check by compiled evaluation via \texttt{native\_decide}. A separate \texttt{C++17} implementation traverses $27{,}462{,}421{,}980$ unordered pairs of labelled placements and matches all $497{,}813$ legal outputs to the table.
+\end{abstract}
+
+\maketitle
+
+\tableofcontents
+
+%======================================================================
+\section{Introduction}\label{sec:intro}
+%======================================================================
+
+In 1995, Erd\H{o}s and Gy\'arf\'as conjectured that every nonempty finite simple undirected graph $G$ with minimum degree $\delta(G)\ge 3$ contains a simple cycle whose length is a power of two, i.e., a simple cycle of length $2^k$ for some integer $k\ge 2$ (allowing chords). Despite sustained effort over three decades, the unrestricted conjecture remains open. Verified special classes include $3$-connected cubic planar graphs, claw-free planar graphs, $P_{10}$-free graphs~\cite{HS23} and $P_{13}$-free graphs~\cite{HSS24}, $3$-connected cubic graphs embedded in the projective plane with face-width at least three and edge-width at least $48$~\cite{Cu26}, and odd-ordered Cayley graphs~\cite{Bu26}. On the computational side, Ducoffe and Dumitru~\cite{DD26} proved that more than $2/3$ of the vertices of any minimal counterexample have degree~$3$, verified the conjecture through order $40$ for general graphs, $48$ for cubic graphs, and $66$ for bipartite graphs (cf.\ also Tranquilli~\cite{Tr26} for cubic bipartite graphs through order~$58$), and explicitly highlighted bounded treewidth as a natural structural regime~\cite[p.~12]{DD26}.
+
+Independently, MathLab~\cite[Theorem~3.1]{ML26} proved that $\delta(G)\ge 3$ and pathwidth $\pw(G)\le 3$ force a simple cycle of length $4$ or $8$, noting that branching bags in general tree decompositions present a new obstacle because multiple processed branches can attach simultaneously to a single bag. Since every nonempty finite simple graph with $\tw(G)\le 2$ has a vertex of degree at most $2$, the hypothesis $\delta(G)\ge 3$ is vacuous for $\tw(G)\le 2$; thus $\tw(G)\le 3$ is the first nontrivial treewidth class.
+
+For a graph $G$, let $d_{\mathrm{dyad}}(G)\in\{4,8,16,\ldots\}\cup\{\infty\}$ denote the shortest length of a simple power-of-two cycle in $G$, taking the value $\infty$ when no such cycle exists. Our main theorem determines the exact maximum of $d_{\mathrm{dyad}}(G)$ at treewidth~$3$ and treewidth~$4$.
+
+\begin{theorem}[Sharp power-of-two cycle bounds at treewidth~$3$ and~$4$]\label{thm:main}
+Taking the maxima over nonempty finite simple undirected graphs, we have
+\begin{align}
+  \max\bigl\{\,d_{\mathrm{dyad}}(G) : \delta(G)\ge 3,\ \tw(G)\le 3\,\bigr\} &= 16, \label{eq:tw3}\\
+  \max\bigl\{\,d_{\mathrm{dyad}}(G) : \delta(G)\ge 3,\ \tw(G)\le 4\,\bigr\} &= 32. \label{eq:tw4}
+\end{align}
+Thus for any such $G$ with $\delta(G)\ge3$, $\tw(G)\le 3$ forces $\Ccyc{4}$, $\Ccyc{8}$, or $\Ccyc{16}$, and $\tw(G)\le 4$ forces $\Ccyc{4}$, $\Ccyc{8}$, $\Ccyc{16}$, or $\Ccyc{32}$. Both maxima are attained by connected cubic graphs (at orders $60$ and $122$, respectively, with exact treewidths $3$ and $4$). In particular, every counterexample to the unrestricted Erd\H{o}s--Gy\'arf\'as conjecture satisfies $\tw(G)\ge 5$.
+\end{theorem}
+
+The $60$-vertex connected cubic sharpness graph of Theorem~\ref{thm:main} avoids $\Ccyc{4}$ and $\Ccyc{8}$ while having $\tw=3$; combined with MathLab's pathwidth-$3$ bound~\cite{ML26}, this immediately implies $\pw\ge 4$ for that graph and strictly separates treewidth~$3$ from pathwidth~$3$.
+
+Both parts of Theorem~\ref{thm:main} follow from stronger \emph{local boundary classifications} on connected subgraphs with a specified terminal set $P$ contained in a single bag of a bounded-width tree decomposition. At width~$3$, we obtain a complete hand proof and an exact, unique graph-isomorphism classification.
+
+\begin{theorem}[Exact unique $18$-type classification at width~$3$]\label{thm:iso18}
+Let $G=(V,E)$ be a finite simple graph whose vertex set is partitioned as $V=I\sqcup P$, where $I$ is nonempty and induces a connected subgraph, $\deg_G(v)\ge 3$ for every $v\in I$, $P$ is independent, and every $p\in P$ has a neighbor in $I$. Assume $G$ admits a tree decomposition of width at most~$3$ having a bag containing $P$. If $G$ contains no $\Ccyc{4}$, $\Ccyc{8}$, or $\Ccyc{16}$, then $|P|=3$, $|I|\le 15$, and there exists a \emph{unique} index $k\in\{1,\ldots,18\}$ such that $G$ is isomorphic to the standard graph $F_k$ of Section~\ref{sec:tw3} via a graph isomorphism $\varphi:G\xrightarrow{\sim} F_k$ satisfying $\varphi(P)=P(F_k)$ and $\varphi(I)=I(F_k)$. Moreover, all $18$ graphs $F_1,\ldots,F_{18}$ are realized under these hypotheses and are pairwise non-isomorphic preserving the terminal set.
+\end{theorem}
+
+At width~$4$, the corresponding closure computation terminates on $2{,}460$ types ($30$ with $|P|=3$, $|I|\le 15$; $2{,}430$ with $|P|=4$, $|I|\le 30$; none with $|P|\le 2$), yielding both~\eqref{eq:tw4} and a local obstruction on sparse cuts (Theorem~\ref{thm:cuts}).
+
+Because small-width graphs are now eliminated through $\tw\le 4$, any hypothetical counterexample must exhibit nontrivial global connectivity or expansion. In Sections~\ref{sec:abelian} and~\ref{sec:expansion}, we analyze two natural families of potential counterexamples---abelian voltage lifts and triangle-replaced expanders---proving sharp obstructions in both settings.
+
+\begin{theorem}[Sharp obstruction for abelian lifts of cycle replacements]\label{thm:abelian}
+Fix $L=2^r$ with $r\ge 2$. Let $Q$ be any nonempty finite simple $L$-regular graph, and let $X$ be the simple cubic graph obtained by replacing each vertex of $Q$ by an $L$-cycle and assigning its $L$ incident edges bijectively to the vertices of that cycle. Then every lift of $X$ by an abelian group $H$ contains a simple cycle of length $L$, $4L$, or $8L$. Moreover, the bound $8L$ on the shortest power-of-two cycle is sharp for every $L$, even for connected finite cyclic lifts: there exist connected cyclic lifts whose complete set of simple cycle lengths at most $6L$ is exactly
+\[
+  \{4L+4\}\;\cup\;\{\,4L+4d : 3\le d\le L/2,\ d\in\Z\,\}.
+\]
+\end{theorem}
+
+\begin{theorem}[Exact cycle lengths in triangle-replaced expanders]\label{thm:expansion}
+Let $H$ be a finite simple graph on $n\ge 2$ vertices with maximum degree $\Delta$ and edge expansion at least $\alpha>0$, meaning $|\partial_H S|\ge \alpha|S|$ for every $S\subseteq V(H)$ with $|S|\le n/2$. Replace each vertex of $H$ by a disjoint triangle and represent each edge of $H$ by a single link between chosen corners of the corresponding triangles so that every link has at least one corner incident to no other link. Put
+\[
+  \rho=\frac{\alpha}{\Delta},\qquad
+  D=2\left\lceil\frac{\log n}{\log(1+\rho/8)}\right\rceil,\qquad
+  t=\left\lfloor\frac{\rho n}{32}\right\rfloor.
+\]
+Then the replacement graph contains a simple cycle of \emph{every} integer length $q$ satisfying
+\[
+  24D+12 \;\le\; q \;\le\; \frac{4t}{3}.
+\]
+In particular, $t\ge 36D+18$ forces a simple power-of-two cycle.
+\end{theorem}
+
+\subsection*{Organization and verification summary}
+Section~\ref{sec:reduction} establishes the general treewidth-to-closure reduction (Lemmas~\ref{lem:boundary} and~\ref{lem:gluing}). Section~\ref{sec:tw3} gives the complete self-contained hand proof of Theorem~\ref{thm:iso18}, the width-$3$ part of Theorem~\ref{thm:main}, the uniqueness invariant $(|I|,W_5)$, and the $60$-vertex sharpness graph. Section~\ref{sec:tw4} details the width-$4$ finite closure, the independent clean-room \texttt{C++17} certification, the sparse-cut obstruction (Theorem~\ref{thm:cuts}), and the $122$-vertex sharpness graph. Section~\ref{sec:abelian} proves Theorem~\ref{thm:abelian}, and Section~\ref{sec:expansion} proves Theorem~\ref{thm:expansion} together with a balanced separator corollary for disjoint triangle-centre quotients (Corollary~\ref{cor:sep}). Section~\ref{sec:lean} documents the Lean~4 / Mathlib formalization and artifact reproducibility. Table~\ref{tab:verification} summarizes the verification tier of each claim in this repository.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Result & Claim & Verification \\
+\midrule
+Theorem~\ref{thm:main}, $\tw\le 3$ & $4,8,16$ & Hand proof and Lean kernel \\
+Theorem~\ref{thm:iso18} & Unique type among $18$ & Hand proof and Lean kernel \\
+Proposition~\ref{prop:sharp3} & Cubic example on $60$ vertices & Lean kernel and Python \\
+Theorem~\ref{thm:main}, $\tw\le 4$ & $4,8,16,32$ & Lean reflection and \texttt{C++17} \\
+Theorem~\ref{thm:cuts} & Local bounds and cuts & Hand proof and enumeration \\
+Proposition~\ref{prop:sharp4} & Cubic example on $122$ vertices & Lean kernel and Python \\
+Theorem~\ref{thm:abelian} & $L,4L,8L$ & Lean kernel for the upper bound \\
+Theorem~\ref{thm:expansion} & Exact length interval & Hand proof \\
+\bottomrule
+\end{tabular}
+\caption{Scope of verification. Lean reflection at width four uses compiled evaluation for the finite check. Section~\ref{sec:lean} specifies the trust assumptions and the scope of each formal result.}
+\label{tab:verification}
+\end{table}
+
+%======================================================================
+\section{Preliminaries and the Treewidth-to-Closure Reduction}\label{sec:reduction}
+%======================================================================
+
+All graphs are simple and undirected. They are finite except that the lift in Section~\ref{sec:abelian} may have infinitely many sheets. Path and cycle lengths count edges. A simple cycle may have chords. For a graph $G=(V,E)$ and $S\subseteq V$, we write $N_G(S)=\{w\in V\setminus S : \exists u\in S,\ uw\in E\}$ for the external neighborhood of $S$, and $\partial_G S$ for the set of edges with precisely one endpoint in $S$.
+
+\begin{definition}[Tree decomposition and treewidth]
+A \emph{tree decomposition} of $G=(V,E)$ consists of a finite tree $T$ and a family of vertex subsets (called \emph{bags}) $(B_t)_{t\in V(T)}$ with $B_t\subseteq V$ such that:
+\begin{enumerate}[label=(\roman*),nosep]
+  \item \emph{Vertex coverage:} $\bigcup_{t\in V(T)} B_t = V$;
+  \item \emph{Edge coverage:} for every edge $uv\in E$, there exists $t\in V(T)$ with $\{u,v\}\subseteq B_t$;
+  \item \emph{Connected occurrences:} for every $v\in V$, the node set $T_v=\{t\in V(T) : v\in B_t\}$ induces a connected subtree of $T$.
+\end{enumerate}
+The \emph{width} of $(T,(B_t))$ is $\max_{t\in V(T)} |B_t|-1$, and the \emph{treewidth} $\tw(G)$ is the minimum width over all tree decompositions of $G$.
+\end{definition}
+
+In a rooted tree $T$, every nonempty connected node set $S\subseteq V(T)$ possesses a unique node of minimum depth, and this node is an ancestor of every member of $S$ (if two distinct nodes achieved the minimum depth, or if some member lay outside the descendants of a shallowest node, the unique tree path between them would stay inside $S$ and pass through a strictly shallower common ancestor).
+
+\begin{definition}[Width-$k$ boundary problem]\label{def:bp}
+Let $G=(V,E)$ be a finite simple graph whose vertex set is explicitly partitioned as $V=I\sqcup P$ (so $I\cap P=\varnothing$ and $I\cup P=V$). We call $(G,I,P)$ a \emph{width-$k$ boundary problem} if:
+\begin{enumerate}[label=(\roman*),nosep]
+  \item $I\neq\varnothing$ and the induced subgraph $G[I]$ is connected;
+  \item $\deg_G(v)\ge 3$ for every $v\in I$;
+  \item $P$ is an independent set in $G$, and every $p\in P$ has at least one neighbor in $I$;
+  \item $G$ admits a tree decomposition of width at most $k$ having a bag $B_r\supseteq P$.
+\end{enumerate}
+Vertices in $I$ are called \emph{interior} vertices and vertices in $P$ are called \emph{terminals}.
+\end{definition}
+
+Note that the explicit partition condition $V=I\sqcup P$ is essential: leaving vertices outside $I\cup P$ would allow taking $G=K_{1,3}$ with $I$ equal to its center and $P=\varnothing$, violating the boundary conclusions below.
+
+\subsection{Processing order and the boundary bound}
+Let $(G,I,P)$ be a width-$k$ boundary problem with a tree decomposition $(T,(B_t))$ of width at most $k$ rooted at a node $r$ with $P\subseteq B_r$. For each $v\in V$, let $t(v)$ be the unique shallowest node of $T_v$. Note that $\depth(t(p))=0$ for all $p\in P$. Order the vertices of $I$ in nonincreasing order of $\depth(t(v))$, breaking ties arbitrarily, and leave all vertices of $P$ unprocessed.
+
+After any prefix $S\subseteq I$ has been processed, consider each connected component $C$ of $G[S]$. Define its current boundary $D=N_G(C)=N_G(C)\setminus C$ and its \emph{recorded piece} $G_C$ on vertex set $C\cup D$ whose edge set consists of all edges of $G$ having at least one endpoint in $C$. In particular, $G_C$ has no edges with both endpoints in $D$; any edge of $G$ between two unprocessed vertices is deferred until the earlier of its two endpoints is processed. Note that every vertex of $D$ is unprocessed (an already processed neighbor of $C$ would belong to $C$).
+
+\begin{lemma}[Boundary bound]\label{lem:boundary}
+When a vertex $x\in I$ is processed and merges with the preceding components adjacent to $x$ to form a new connected component $C$ of processed vertices with boundary $D=N_G(C)$, we have
+\[
+  D\cup\{x\}\subseteq B_{t(x)},\qquad\text{and hence}\qquad |D|\le k.
+\]
+\end{lemma}
+
+\begin{proof}
+Consider the union of occurrence subtrees $T_C=\bigcup_{v\in C} T_v$. For every edge $uv$ of $G[C]$, edge coverage implies $T_u\cap T_v\neq\varnothing$. Since $G[C]$ is connected, $T_C$ is a connected subtree of $T$, and thus has a unique shallowest node $t^*$. Choose $v\in C$ with $t^*\in T_v$. Because $v$ was processed no later than $x$, we have
+\[
+  \depth(t(x)) \le \depth(t(v)) \le \depth(t^*) \le \depth(t(x)),
+\]
+where the final inequality holds since $t(x)\in T_x\subseteq T_C$. Hence $\depth(t^*)=\depth(t(x))$, and uniqueness of the shallowest node in $T_C$ forces $t(x)=t^*$. In particular, $t(x)$ is an ancestor of every node in $T_C$.
+
+Now take any $w\in D$. There is $u\in C$ with $uw\in E(G)$, so some bag $z\in T_u\cap T_w\subseteq T_C\cap T_w$ witnesses this edge. Both $t(x)$ and $t(w)$ are ancestors of $z$, so they are comparable along the root-to-$z$ path. Because $w$ is unprocessed (either $w\in P$, where $\depth(t(w))=0$, or $w\in I\setminus S$ processed after $x$), we have $\depth(t(w))\le\depth(t(x))$. Therefore $t(x)$ lies on the tree path from $t(w)$ to $z$. By connectedness of $T_w$, we conclude $t(x)\in T_w$, i.e.\ $w\in B_{t(x)}$. Thus $D\cup\{x\}\subseteq B_{t(x)}$, giving $|D|\le |B_{t(x)}|-1\le k$.
+\end{proof}
+
+\subsection{The exhaustive gluing rule}
+Fix a width bound $k\ge 3$ and a finite set $\mathcal{L}\subseteq\{4,8,16,\ldots\}$ of forbidden simple cycle lengths. Define the \emph{width-$k$ gluing operation} on pieces (graphs partitioned into nonempty connected interior and independent terminal set with no terminal-terminal edges) as follows:
+\begin{enumerate}[label=(G\arabic*),nosep]
+  \item Introduce $k+1$ distinct \emph{slots} $0,1,\ldots,k$, with slot~$0$ representing the newly processed vertex $x$.
+  \item Choose any finite multiset (possibly empty) of previously obtained pieces (the \emph{children}). Take a fresh vertex-disjoint copy of each child's interior. For each child, choose an injection from its terminal set into $\{0,1,\ldots,k\}$ whose image contains~$0$, and identify each terminal with its assigned slot.
+  \item Add edges from slot~$0$ to any subset of $\{1,\ldots,k\}$ such that the resulting degree of slot~$0$ is at least~$3$.
+  \item Reject the graph if it contains a simple cycle of any length in $\mathcal{L}$.
+  \item Delete all isolated positive slots (those incident to no edges). The remaining positive slots form the new terminal set, and slot~$0$ joins the interior. Retain the resulting piece up to terminal-preserving graph isomorphism.
+\end{enumerate}
+
+\begin{lemma}[Soundness and exhaustiveness of the gluing rule]\label{lem:gluing}
+Let $\mathcal{F}$ be a set of pieces closed under (G1)--(G5) (including the zero-child base case).
+\begin{enumerate}[label=(\alph*),nosep]
+  \item For every width-$k$ boundary problem $(G,I,P)$ avoiding all cycle lengths in $\mathcal{L}$, every recorded piece $G_C$ produced during the processing of $I$ belongs to $\mathcal{F}$ (up to terminal-preserving isomorphism). In particular, $(G,I,P)$ itself belongs to $\mathcal{F}$.
+  \item Every piece generated by (G1)--(G5) satisfies Definition~\ref{def:bp} and avoids all cycle lengths in $\mathcal{L}$.
+  \item If every member of $\mathcal{F}$ has at least $3$ terminals, then every nonempty finite simple graph $G$ with $\delta(G)\ge 3$ and $\tw(G)\le k$ contains a simple cycle of some length in $\mathcal{L}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) Proceed by induction on the processing step. When $x\in I$ is processed, the preceding processed components merging with $x$ are precisely those whose boundaries contain $x$. Their interiors are pairwise disjoint and have no edges between them (an edge between two distinct components would already have merged them). Every edge incident with a previously processed vertex is already recorded in its child, and no child contains edges between boundary vertices. The only edges of $G_C$ not already in the children are therefore the edges from $x$ to its unprocessed neighbors in $D=N_G(C)$. By Lemma~\ref{lem:boundary}, $|D|\le k$, so $D$ injects into $\{1,\ldots,k\}$. Furthermore, $\deg_{G_C}(x)=\deg_G(x)\ge 3$, and $G_C$ is a subgraph of $G$ so it avoids $\mathcal{L}$. Thus $G_C$ is produced by (G1)--(G5) and belongs to $\mathcal{F}$. After all of $I$ is processed, connectedness of $G[I]$ and the condition that every $p\in P$ has a neighbor in $I$ imply that the single final component is $C=I$ with boundary $D=P$; since $P$ is independent, $G_I=G$.
+
+(b) No child has slot-to-slot edges, so step (G3) introduces neither loops nor multiple edges. Each child has connected interior meeting slot~$0$, so the new interior is connected, and all old interior degrees are preserved. Forming a new bag from~$0$ and the retained positive slots, and attaching each child's tree decomposition at a bag containing its terminals, produces a width-$k$ tree decomposition with the new terminal set in one bag.
+
+(c) Let $H$ be any connected component of $G$. Intersecting every bag of a width-$k$ tree decomposition of $G$ with $V(H)$ gives a width-$k$ tree decomposition of $H$. Setting $I=V(H)$ and $P=\varnothing$ gives a width-$k$ boundary problem (with $P$ contained in any bag). If $H$ avoided $\mathcal{L}$, part~(a) would place $(H,V(H),\varnothing)$ in $\mathcal{F}$, contradicting that every piece in $\mathcal{F}$ has at least $3$ terminals.
+\end{proof}
+
+%======================================================================
+\section{Complete Hand Proof and Unique 18-Type Classification at Treewidth Three}\label{sec:tw3}
+%======================================================================
+
+Throughout this section we set $k=3$ and $\mathcal{L}=\{4,8,16\}$. A \emph{forbidden cycle} means a simple cycle of length $4$, $8$, or $16$.
+
+\subsection{The eighteen standard pieces}
+We build $18$ concrete $3$-terminal pieces from six seed graphs:
+\begin{itemize}[nosep]
+  \item \emph{Elementary pieces:}
+  \begin{itemize}[nosep]
+    \item $S$: a star $K_{1,3}$ with one interior center and three terminal leaves ($|I|=1$).
+    \item $T$: a triangle $uvh$ with one pendant terminal leaf attached to each of $u$ and $v$; the terminals are $h$ (degree~$2$) and the two leaves ($|I|=2$).
+    \item $U$: a triangle with one pendant terminal leaf at each of its three vertices ($|I|=3$).
+  \end{itemize}
+  \item \emph{Large seed pieces} (initially having three degree-$2$ terminals):
+  \begin{itemize}[nosep]
+    \item $X$: a triangle $t_1t_2t_3$, a hub $s$, and terminals $p_1,p_2,p_3$ with edges $p_it_i$ and $p_is$ for $i=1,2,3$. (Unextended $X$ has disconnected interior $\{s\}\cup\{t_1,t_2,t_3\}$ and is used only as a temporary intermediate union.)
+    \item $Y$: two vertex-disjoint triangles $AA'q$ and $BB'r$ together with edges $pA$, $pB$, and $A'B'$. The terminals are $p,q,r$; we call $q,r$ the two \emph{tips} of $Y$.
+    \item $Z$: two vertex-disjoint copies $Y_1,Y_2$ of $Y$ (with vertices indexed by $1,2$), together with the edge $q_1q_2$ and the two-edge path $r_1zr_2$ through a new vertex $z$. The terminals are $p_1,p_2,z$.
+  \end{itemize}
+\end{itemize}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=1.0,
+  term/.style={circle,draw=teal!70!black,fill=teal!20,minimum size=6mm,inner sep=1pt,font=\footnotesize\bfseries},
+  intr/.style={circle,draw=black!80,fill=black!10,minimum size=5.5mm,inner sep=1pt,font=\footnotesize}]
+  % Left: Y
+  \node[font=\bfseries] at (-1.8,1.5) {$Y$};
+  \node[term] (p) at (-2.2,0) {$p$};
+  \node[intr] (A) at (-1.1,0.85) {$A$};
+  \node[intr] (B) at (-1.1,-0.85) {$B$};
+  \node[intr] (Ap) at (0.0,0.45) {$A'$};
+  \node[intr] (Bp) at (0.0,-0.45) {$B'$};
+  \node[term] (q) at (0.0,1.45) {$q$};
+  \node[term] (r) at (0.0,-1.45) {$r$};
+  \draw[thick] (p)--(A)--(Ap)--(q)--(A) (p)--(B)--(Bp)--(r)--(B) (Ap)--(Bp);
+
+  % Right: Z
+  \begin{scope}[xshift=4.8cm]
+    \node[font=\bfseries] at (2.1,1.75) {$Z$};
+    % Copy 1
+    \node[term] (p1) at (-1.3,0) {$p_1$};
+    \node[intr] (A1) at (-0.3,0.75) {};
+    \node[intr] (B1) at (-0.3,-0.75) {};
+    \node[intr] (Ap1) at (0.6,0.4) {};
+    \node[intr] (Bp1) at (0.6,-0.4) {};
+    \node[intr] (q1) at (0.6,1.3) {$q_1$};
+    \node[intr] (r1) at (0.6,-1.3) {$r_1$};
+    \draw[thick] (p1)--(A1)--(Ap1)--(q1)--(A1) (p1)--(B1)--(Bp1)--(r1)--(B1) (Ap1)--(Bp1);
+    % Copy 2 (mirrored)
+    \node[term] (p2) at (5.5,0) {$p_2$};
+    \node[intr] (A2) at (4.5,0.75) {};
+    \node[intr] (B2) at (4.5,-0.75) {};
+    \node[intr] (Ap2) at (3.6,0.4) {};
+    \node[intr] (Bp2) at (3.6,-0.4) {};
+    \node[intr] (q2) at (3.6,1.3) {$q_2$};
+    \node[intr] (r2) at (3.6,-1.3) {$r_2$};
+    \draw[thick] (p2)--(A2)--(Ap2)--(q2)--(A2) (p2)--(B2)--(Bp2)--(r2)--(B2) (Ap2)--(Bp2);
+    % Links
+    \node[term] (z) at (2.1,-1.3) {$z$};
+    \draw[very thick,orange!80!black] (q1)--(q2) (r1)--(z)--(r2);
+  \end{scope}
+\end{tikzpicture}
+\caption{The seed gadgets $Y$ (order~$7$) and $Z$ (order~$15$). Shaded teal vertices are terminals; orange edges link the two copies of $Y$ inside $Z$.}
+\label{fig:YZ}
+\end{figure}
+
+\begin{remark}[Prior gadget attribution]
+The $7$-vertex graph $Y$ and $15$-vertex graph $Z$ are isomorphic to the gadgets $H_7$ and $H_{15}$ introduced by Exoo~\cite{Ex14}; Garcia~\cite[\S3]{Ga26} also records their unrestricted terminal path spectra. What is new here is the terminal-avoidance column of Table~\ref{tab:paths} (required whenever two branches share all three terminals), the complete closure and unique $18$-type terminal-preserving isomorphism classification under $\tw\le 3$, and the sharp width-$3$ assembly below.
+\end{remark}
+
+To \emph{extend} a degree-$2$ terminal $w$ of $X$, $Y$, or $Z$, attach a single new pendant leaf $w'$ to $w$, move $w$ into the interior (where it now has degree~$3$), and replace $w$ by $w'$ in the terminal set. Each original terminal may be extended at most once. Up to terminal-preserving symmetry (permuting $p_1,p_2,p_3$ in $X$; swapping $q,r$ in $Y$; swapping copies $1,2$ in $Z$), the allowed extensions yield:
+\begin{itemize}[nosep]
+  \item $3$ elementary types: $S,T,U$ ($|I|=1,2,3$);
+  \item $3$ extensions of $X$: extending $1$, $2$, or $3$ terminals, denoted $X_{100},X_{110},X_{111}$ ($|I|=5,6,7$);
+  \item $6$ extensions of $Y$, obtained by independently extending $p$ or leaving it fixed and extending up to two tips. They are $Y_{000}$, $Y_{010}$, $Y_{011}$, $Y_{100}$, $Y_{110}$, $Y_{111}$ with $4\le |I|\le7$;
+  \item $6$ extensions of $Z$, obtained by the same choices for $z$ and the pair $\{p_1,p_2\}$. They are $Z_{000}$, $Z_{010}$, $Z_{011}$, $Z_{100}$, $Z_{110}$, $Z_{111}$ with $12\le |I|\le15$.
+\end{itemize}
+This gives $3+3+6+6=18$ concrete graphs $F_1,\ldots,F_{18}$, indexed in the order just listed. We reserve $H_7$ and $H_{15}$ for the two gadgets of Exoo.
+
+\subsection{Guaranteed terminal path-length table}
+For a pair of distinct terminals of a $3$-terminal piece, a simple path between them \emph{avoids the third} if it does not pass through the remaining terminal. Let $[a,b]$ denote the set of all integers from $a$ through $b$. For $X$, $Y$, and $Z$, let $t\in\{0,1,2\}$ denote the number of extended endpoints in the chosen pair.
+
+\begin{lemma}[Path-length guarantees]\label{lem:paths}
+Every piece in the catalogue (including temporary unextended $X$) admits simple paths between each pair of terminals attaining at least the lengths shown in Table~\ref{tab:paths}. Moreover, no direct edge can be added between any two terminals of $T$, $U$, $X$, $Y$, or $Z$ (with any allowed extensions) without creating a $\Ccyc{4}$ or $\Ccyc{8}$.
+\end{lemma}
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Piece and terminal pair & Guaranteed lengths & Guaranteed lengths avoiding the third \\
+\midrule
+$S$, any pair & $\{2\}$ & $\{2\}$ \\
+$T$, pair containing $h$ & $\{2,3\}$ & $\{2,3\}$ \\
+$T$, the two leaves & $\{3,4\}$ & $\{3\}$ \\
+$U$, any pair & $\{3,4\}$ & $\{3,4\}$ \\
+$X$, any pair & $[2+t,\,6+t]$ & $[2+t,\,4+t]$ \\
+$Y$, pair containing $p$ & $[2+t,\,6+t]$ & $[2+t,\,5+t]$ \\
+$Y$, the two tips $q,r$ & $[3+t,\,6+t]$ & $[3+t,\,5+t]$ \\
+$Z$, any pair & $[7,\,14]$ & $[7,\,13]$ \\
+\bottomrule
+\end{tabular}
+\caption{Guaranteed simple terminal-to-terminal path lengths ($t\in\{0,1,2\}$ is the number of extended endpoints of the selected pair).}
+\label{tab:paths}
+\end{table}
+
+\begin{proof}
+We exhibit explicit simple paths for the unextended seeds:
+\begin{enumerate}[label=(\arabic*),nosep]
+  \item In $S$, the path through the center has length $2$. In $T$ and $U$, moving between the triangle neighbors of two terminals takes either $1$ or $2$ triangle edges; in $T$, the length-$2$ detour between the leaves passes through $h$.
+  \item In unextended $X$, between $p_i$ and $p_j$ ($k$ the third index): $p_isp_j$ (length~$2$), $p_it_it_jp_j$ (length~$3$), and $p_it_it_kt_jp_j$ (length~$4$) all avoid $p_k$; $p_isp_kt_kt_jp_j$ (length~$5$) and $p_isp_kt_kt_it_jp_j$ (length~$6$) are simple paths through $p_k$.
+  \item In unextended $Y$, the paths $pAq$, $pAA'q$, $pBB'A'q$, $pBB'A'Aq$, and $pBrB'A'Aq$ have lengths $2,3,4,5,6$ respectively, with only the last using $r$ (symmetry gives $p$ to $r$). Between $q$ and $r$, the paths $qA'B'r$, $qAA'B'r$, $qAA'B'Br$ have lengths $3,4,5$ avoiding $p$, and $qA'ApBB'r$ has length~$6$.
+  \item In unextended $Z$, vertices $r_1,r_2$ are interior, so paths inside $Y_1,Y_2$ may use $r_1,r_2$ while still avoiding $z$. From $p_1$ to $p_2$ via $q_1q_2$ we concatenate $[2,6]+1+[2,6]=[5,13]$ avoiding $z$, and via $r_1zr_2$ we obtain $[2,6]+2+[2,6]=[6,14]$. From $p_1$ to $z$ within $Y_1$ via $r_1z$ we obtain $[2,6]+1=[3,7]$ avoiding $p_2$; crossing via $q_1q_2$ and $r_2z$ gives $[2,6]+1+[3,6]+1=[7,14]$, and restricting the $Y_2$ segment to avoid $p_2$ gives $[2,6]+1+[3,5]+1=[7,13]$. Hence every pair in unextended $Z$ contains $[5,14]$ and $[5,13]$ avoiding the third.
+\end{enumerate}
+Extending an endpoint appends $1$ edge to every path and preserves avoidance; extending the third terminal leaves avoidance valid. Shifting $[5,14]$ and $[5,13]$ by $t\in\{0,1,2\}$ always contains $[7,14]$ and $[7,13]$. Finally, inspecting every row of Table~\ref{tab:paths} other than $S$ for $t\in\{0,1,2\}$ shows that every unrestricted set contains either $3$ or $7$ (e.g.\ $[4,8]$ and $[5,8]$ contain $7$), so adding a direct edge between terminals creates $\Ccyc{4}$ or $\Ccyc{8}$.
+\end{proof}
+
+\subsection{Closure under the width-3 gluing rule}
+Let \emph{large pieces} denote $X,Y,Z$ and their allowed extensions (including temporary unextended $X$). Call the terminal triple of a child its \emph{support}; at a gluing step processing $x$, every child's support contains $x$ and two vertices of the boundary $D$ ($|D|\le 3$). When two children share terminals $u,v$, a simple $u,v$-path of length $a$ in one child and a simple $u,v$-path of length $b$ in the other form a simple $(a+b)$-cycle whenever either (i) $u,v$ are their only shared terminals, or (ii) one of the two paths avoids all other shared terminals.
+
+\begin{lemma}[Equal supports]\label{lem:eqsup}
+Two children from the $18$ types on the same support $\{x,a,b\}$ avoid $\Ccyc{4},\Ccyc{8},\Ccyc{16}$ if and only if they are one copy of $S$ and one copy of $U$, whose union is unextended $X$. No third child can share that support.
+\end{lemma}
+
+\begin{proof}
+For elementary pairs: $S+S$ gives $2+2=4$; $S+T$ gives $2+2=4$ on a pair with $h$; $T+T$ gives $2+2=4$ (on any pair containing $h$ if $h_1=h_2$, or on $\{h_1,h_2\}$ if $h_1\neq h_2$); $T+U$ uses the leaves of $T$ for $4+4=8$ with $U$'s path avoiding the third; $U+U$ gives $4+4=8$. Only $S+U$ survives, forming unextended $X$.
+
+For $S$ with a large piece: $X,Y$ always contain $6$ (since $6\in[2+t,6+t]\cap[3+t,6+t]$ for $t\in\{0,1,2\}$), giving $2+6=8$; $Z$ contains $14$, giving $2+14=16$, with $S$'s path avoiding the third. For $T$ or $U$ with a large piece: $T,U$ always admit length~$3$ avoiding the third, while $X,Y$ contain $5$ and $Z$ contains $13$, giving $3+5=8$ or $3+13=16$.
+
+In $X$ or $Y$, every pair admits length~$4$ avoiding the third except the two tips of $Y$ when $t=2$ ($[5,7]$). Each piece has at most one exceptional pair among the three pairs of its support, so two pieces of types $X,Y$ always share at least one nonexceptional pair, giving $4+4=8$; $Z$ with $X,Y$ gives $12+4=16$ on a nonexceptional pair; $Z+Z$ gives $8+8=16$ avoiding the third. Replacing any $S+U$ pair on a support by temporary $X$ rules out any third child on that support.
+\end{proof}
+
+\begin{lemma}[Distinct supports]\label{lem:diffsup}
+After replacing any equal-support $S+U$ pair by temporary $X$, at most two children can remain, and any pair of children on distinct supports $\{x,a,b\}$ and $\{x,a,c\}$ ($b\neq c$) avoiding $\Ccyc{4},\Ccyc{8},\Ccyc{16}$ must be either:
+\begin{enumerate}[label=(\roman*),nosep]
+  \item two elementary pieces, one having length~$2$ on $xa$ and the other not; or
+  \item two copies of $Y$ sharing their two tips $x,a$, with both tips extended on one copy and exactly one tip extended on the other.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Distinct supports intersect in exactly two vertices ($x$ and one vertex of $D$), so no third-terminal avoidance is needed for two-child sums. A large piece and an elementary piece fail by the same sums as in Lemma~\ref{lem:eqsup} ($2+6,2+14,3+5,3+13$). Two large pieces involving $Z$ fail via $8+8=16$ ($Z+Z$) or $11+5=16$ ($Z$ with $X,Y$).
+
+For two pieces of types $X,Y$, both admit length~$4$ on the shared pair unless one is the doubly extended tip pair of $Y$ with interval $[5,8]$. Among the remaining intervals in Table~\ref{tab:paths} for $X,Y$, $[2,6],[3,7],[3,6]$ contain $3$ (giving $5+3=8$) and $[4,8],[5,8]$ contain $8$ (giving $8+8=16$). The sole survivor is $[4,7]$, which arises exclusively from the tip pair of another $Y$ with $t=1$. Since each $Y$ has only one pair of tips, three large pieces on distinct supports are impossible.
+
+Finally, for elementary pieces, call a pair \emph{strong} if it admits length~$2$ and \emph{weak} otherwise (in which case it admits length~$4$). Two children sharing a pair must have opposite types on it (else $2+2=4$ or $4+4=8$). Suppose three elementary children exist on supports $xab,xbc,xca$. Across the three shared pairs $xa,xb,xc$, the total number of strong occurrences incident to $x$ must be exactly $3$. Each child contributes $2$ ($S$ or $T$ with $h=x$), $1$ ($T$ with $h\neq x$), or $0$ ($U$) strong occurrences at $x$. Hence the three counts are either $(1,1,1)$ or $(2,1,0)$:
+\begin{itemize}[nosep]
+  \item For $(1,1,1)$, every child is $T$ with $h\neq x$, so on its pair excluding $x$ it supplies both lengths $2$ and $3$ avoiding $x$; choose $2+3+3=8$.
+  \item For $(2,1,0)$, the $0$-strong child is $U$ (length $3$ avoiding $x$); the $2$-strong child supplies length $2$ (if $S$) or $3$ (if $T$ with $h=x$) avoiding $x$, and the $1$-strong child ($T$ with $h\neq x$) supplies the complementary $3$ or $2$ avoiding $x$, again giving $2+3+3=8$.
+\end{itemize}
+Because all three paths avoid $x$ and lie in disjoint child interiors, they concatenate around $a,b,c$ into a simple $\Ccyc{8}$, a contradiction.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:iso18} and~\eqref{eq:tw3}]
+By Lemma~\ref{lem:gluing}, we verify that every legal completion of $0$, $1$, or $2$ children under (G1)--(G5) yields one of the $18$ graphs $F_1,\ldots,F_{18}$ with $|P|=3$:
+\begin{itemize}[nosep]
+  \item \emph{Zero children:} To achieve $\deg(x)\ge 3$ with $|D|\le 3$, vertex $x$ must join all three vertices of $D$, producing $S$.
+  \item \emph{One child} (support $xab$, at most one remaining slot $c\in D$): If the child is $S$, joining $x$ to both $a$ and $b$ creates a $\Ccyc{4}$ through the star center; thus $x$ must join $c$ and exactly one of $a,b$, producing $T$. For every other type (including temporary $X$), Lemma~\ref{lem:paths} forbids edges $xa$ and $xb$. Hence $x$ can receive at most one new edge $xc$, requiring $x$ to have degree~$2$ in the child: in $T$ this forces $x=h$ and yields $U$; in $U$ it is impossible; in $X,Y,Z$ it extends an unextended terminal (including the first extension of temporary $X$, which connects its interior).
+  \item \emph{Two elementary children} (supports $xab,xac$, strong and weak on $xa$): The weak child is $T$ ($h=c$) or $U$, contributing $1$ edge at $x$ and forbidding $xa,xc$. The strong child is either $S$ (requiring edge $xb$ to reach $\deg(x)=3$) or $T$ (where $xb$ is forbidden, forcing $h=x$ to contribute $2$ edges at $x$). In all four combinations, the two triangles are joined by one direct edge at $x$ and one two-edge path through $a$ (terminal $p=a$), with the tips $b,c$ extended precisely when the corresponding side is $T$ ($h=x$) or $U$. This produces $Y_{000},Y_{010},Y_{011}$.
+  \item \emph{Two large children} (two copies of $Y$ sharing tips $x,a$, with $t=2$ on side~$1$ and $t=1$ on side~$2$): All three slots $a,b,c\in D$ appear in some child with $x$, so no new edge at $x$ is permitted. On side~$1$, $x$ is extended (degree~$1$). To achieve $\deg(x)\ge 3$, $x$ must be unextended on side~$2$ (degree~$2$), forcing $a$ to be extended on both sides. Thus $x$ identifies an original tip on side~$2$ with the leaf of an original tip on side~$1$ (creating the edge $q_1q_2$), while $a$ joins the two remaining original tips via a two-edge path (creating $r_1ar_2$ with terminal $z=a$). This yields $Z_{000},Z_{010},Z_{011}$.
+\end{itemize}
+In every case the resulting piece is isomorphic (preserving the terminal set) to one of $F_1,\ldots,F_{18}$, with $|P|=3$ and $|I|\le 15$. Applying Lemma~\ref{lem:gluing}(c) immediately proves~\eqref{eq:tw3}.
+
+\emph{Uniqueness (pairwise non-isomorphism of $F_1,\ldots,F_{18}$).} For any piece $(G,P)$ with adjacency matrix $A$ and terminal indicator vector $\mathbf{1}_P$, define
+\[
+  W_5(G,P) \;=\; \mathbf{1}_P^{\mathsf T} A^5 \mathbf{1}_P,
+\]
+the number of directed walks of length~$5$ (allowing repeated vertices and edges) starting and ending in $P$. Clearly the pair $\mathcal{I}(G,P)=(|I|,W_5(G,P))$ is invariant under terminal-preserving graph isomorphism. Table~\ref{tab:w5} displays $(|I|,W_5)$ for all $18$ standard pieces; all $18$ pairs are distinct (in particular, the three pieces of interior size~$6$ satisfy $W_5(X_{110})=36$, $W_5(Y_{110})=38$, and $W_5(Y_{011})=40$). Hence $F_1,\ldots,F_{18}$ are pairwise non-isomorphic preserving $P$, establishing the unique index $k$ in Theorem~\ref{thm:iso18}.
+
+\emph{Realizability.} Eliminating interior vertices of $S,T,U$ (center; two nonterminals; triangle), $X$ (triangle then hub), $Y$ ($A,B,A',B'$), and $Z$ (both $Y$-interiors, then $q_1,r_1,r_2,q_2$) leaves at most $3$ remaining neighbors at each step (and each extension is eliminated last, seeing at most the other two terminals and its new leaf), giving a width-$3$ tree decomposition with the terminals in one bag. Extensions add pendant leaves and cannot create cycles. In $S,T,U$ only triangles occur; in $X$ and $Y$ (order~$7$) any cycle using both sides has length $\ge 5$ and $\le 7$, avoiding $4$ and $8$; in $Z$ (order~$15$) any cycle meeting both copies of $Y$ uses both links ($3$ edges) plus two tip-to-tip paths (each $\ge 3$ edges), giving length between $9$ and $15$, avoiding $4,8,16$.
+\end{proof}
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}lrr@{\qquad}lrr@{\qquad}lrr@{}}
+\toprule
+Type & $|I|$ & $W_5$ & Type & $|I|$ & $W_5$ & Type & $|I|$ & $W_5$ \\
+\midrule
+$S$ & $1$ & $0$ & $Y_{000}$ & $4$ & $94$ & $Z_{000}$ & $12$ & $50$ \\
+$T$ & $2$ & $56$ & $Y_{010}$ & $5$ & $62$ & $Z_{010}$ & $13$ & $28$ \\
+$U$ & $3$ & $36$ & $Y_{011}$ & $6$ & $40$ & $Z_{011}$ & $14$ & $8$ \\
+$X_{100}$ & $5$ & $58$ & $Y_{100}$ & $5$ & $76$ & $Z_{100}$ & $13$ & $18$ \\
+$X_{110}$ & $6$ & $36$ & $Y_{110}$ & $6$ & $38$ & $Z_{110}$ & $14$ & $10$ \\
+$X_{111}$ & $7$ & $6$ & $Y_{111}$ & $7$ & $10$ & $Z_{111}$ & $15$ & $4$ \\
+\bottomrule
+\end{tabular}
+\caption{The terminal-preserving isomorphism invariant $\mathcal{I}(F_k)=(|I|,W_5(F_k))$ separates all $18$ width-$3$ types (verified by kernel reduction in \texttt{IsoUnique.lean}).}
+\label{tab:w5}
+\end{table}
+
+\subsection{Sharpness at treewidth three (order 60)}\label{subsec:sharp3}
+Take four vertex-disjoint copies of unextended $Z$, indexed $0,1,2,3$ (total $4\times 15=60$ vertices). For each pair $(0,1)$ and $(2,3)$, add two matching edges connecting $p_1$ to $p_1$ and $p_2$ to $p_2$. Finally, add edges joining $z$ to $z$ for pairs $(1,2)$ and $(3,0)$ (see Figure~\ref{fig:quotients}(a)). Each degree-$2$ terminal receives one external edge, yielding a connected simple cubic graph $G_{60}$ with $60$ vertices and $90$ edges.
+
+\begin{proposition}\label{prop:sharp3}
+The graph $G_{60}$ is connected and cubic, satisfies $\tw(G_{60})=3$, avoids $\Ccyc{4}$ and $\Ccyc{8}$, and contains $\Ccyc{16}$.
+\end{proposition}
+
+\begin{proof}
+Eliminate the interior of each copy of $Z$ as above, leaving four triangles $(a_i,b_i,c_i)=(p_{1,i},p_{2,i},z_i)$. Within each matched pair $(0,1)$ and $(2,3)$, eliminate $a,b,a',b'$ in order, seeing neighbor sets $\{b,c,a'\}$, $\{c,a',b'\}$, $\{b',c,c'\}$, and $\{c,c'\}$, each of size at most~$3$. Only the four $z$-vertices remain, certifying $\tw(G_{60})\le 3$; the reverse bound follows from $\delta(G_{60})=3$. Indeed, in any tree decomposition remove leaf bags contained in their parent until none remain. If just one bag remains, it covers the graph. Otherwise a vertex in a leaf bag but outside the adjacent bag occurs only at that leaf by connectedness, so all its neighbors lie in the same bag. Thus the minimum degree cannot exceed the width.
+
+Internal cycles within any copy of $Z$ avoid $\Ccyc{4}$ and $\Ccyc{8}$. Any simple cycle using an external edge at a copy must use an even positive number of the three external edges incident to that copy, hence exactly two. In the $4$-copy quotient, such a cycle either traverses the double edge between a matched pair---costing at least $2+2\cdot 5=12$ edges since $d_Z(p_1,p_2)=5$---or visits all four copies---costing at least $4+4\cdot 3=16$ edges since $d_Z(p_i,z)=3$. Selecting the $p_1$-matching edges, both $z$-links, and length-$3$ paths from $p_1$ to $z$ in each copy realizes a simple $\Ccyc{16}$.
+\end{proof}
+
+%======================================================================
+\section{Computer-Assisted Sharp Bound 32 at Treewidth Four}\label{sec:tw4}
+%======================================================================
+
+At $k=4$, forbidding only $\Ccyc{4},\Ccyc{8},\Ccyc{16}$ does not suffice (Proposition~\ref{prop:sharp4} exhibits a connected cubic graph of treewidth~$4$ avoiding $\Ccyc{4},\Ccyc{8},\Ccyc{16}$). We therefore set $k=4$ and $\mathcal{L}=\{4,8,16,32\}$.
+
+\subsection{Finite closure algorithm and soundness of reductions}
+The program \texttt{closure.py} implements the gluing rule (G1)--(G5) for $k=4$ from scratch, starting with the empty child multiset and closing until no new canonical type is produced. Its speedups preserve completeness by four elementary invariants:
+\begin{enumerate}[label=(\arabic*),nosep]
+  \item \emph{Exact half-path cycle test:} For $d\ge 2$, a graph contains a simple $2d$-cycle through $x$ if and only if there exist two simple length-$d$ paths from $x$ to a common vertex $v$ with disjoint interiors (checked via exact vertex bitmasks for $d\in\{2,4,8,16\}$; depth $d>8$ is skipped only when fewer than $32$ vertices have degree $\ge 2$). When attaching a valid child to a valid partial union, any new forbidden cycle must pass through a shared slot already incident to edges on both sides; when adding new edges incident to slot~$0$, any new cycle passes through~$0$.
+  \item \emph{Sound one-sided path prefilter:} For each ordered terminal pair $(u,v)$ of a child, the code records simple path lengths up to~$14$ both unrestricted and avoiding all other terminals. Two children sharing slots $s,t$ are pruned before attachment only if an unrestricted length on one side and a terminal-avoiding length on the other sum to $4,8,$ or $16$, which always witnesses a genuine simple cycle.
+  \item \emph{Complete multiset enumeration:} Types are indexed in discovery order; for any nonempty child multiset, a child of maximum index is normalized so its positive slots are $1,\ldots,b-1$ in order, and companions of index at most the first child are partitioned by whether they share only slot~$0$ or a least positive shared slot $y\in\{1,\ldots,b-1\}$. Recursion keeps an inclusive suffix (\texttt{good[i:]}), explicitly allowing repeated copies of identical placements with no artificial depth cap.
+  \item \emph{Lossless canonical labeling:} Individualization--refinement outputs a complete adjacency matrix together with boundary indicators, so equal keys certify an actual terminal-preserving isomorphism.
+\end{enumerate}
+
+\subsection{Independent clean-room \texttt{C++17} certification}
+Running \texttt{closure.py 4} terminates cleanly on exactly $2{,}460$ distinct types: $30$ with $3$ terminals ($|I|\le 15$) and $2{,}430$ with $4$ terminals ($|I|\le 30$), encountering zero pieces with fewer than $3$ terminals. Two independent runs produce byte-identical \texttt{types4.json} (SHA-256 \texttt{bcc2466d\dots 15225a43}).
+
+Because the companion Python replay (\texttt{computation/replay.py}) shares cycle-detection, profile, and canonical-labeling routines with \texttt{closure.py}, a standalone clean-room \texttt{C++17} verifier (\texttt{referee/verifier.cpp}) sharing zero code with the Python programs was built and run in three traversal modes, including a fully unnormalized \texttt{all} mode that removes first-child slot symmetry breaking altogether. Every $3$-terminal piece has $3\cdot 4\cdot 3=36$ injections into $\{0,\ldots,4\}$ containing~$0$, and every $4$-terminal piece has $4\cdot 4\cdot 3\cdot 2=96$, giving
+\[
+  N \;=\; 30\cdot 36 + 2{,}430\cdot 96 \;=\; 234{,}360\quad\text{labelled placements,}
+\]
+and $N(N+1)/2 = 27{,}462{,}421{,}980$ unordered pairs with repetition. Every surviving legal output was matched to a stored type in \texttt{types4.json} by an explicit bidirectional isomorphism preserving terminals. Tables~\ref{tab:traversals} and~\ref{tab:cppcounts} record the exact counts.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+First-child rule & $0$ ch. & $1$ ch. & $2$ ch. & $3$ ch. & $4$ ch. & Legal outputs & Distinct types \\
+\midrule
+Max.\ type (normalized) & $1$ & $9{,}810$ & $34{,}160$ & $4{,}576$ & $648$ & $29{,}158$ & $2{,}460$ \\
+Min.\ type (normalized) & $1$ & $9{,}810$ & $43{,}700$ & $4{,}168$ & $648$ & $33{,}480$ & $2{,}460$ \\
+All labels (unnormalized) & $1$ & $234{,}360$ & $652{,}356$ & $50{,}016$ & $3{,}888$ & $497{,}813$ & $2{,}460$ \\
+\bottomrule
+\end{tabular}
+\caption{Calls to the finishing step by child count across three independent \texttt{C++17} traversals of width~$4$. All three match the $2{,}460$ types with $0$ missing.}
+\label{tab:traversals}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}lr@{}}
+\toprule
+Quantity in clean-room \texttt{C++17} fully labelled traversal (\texttt{all} mode) & Exact count \\
+\midrule
+Candidate unordered pairs of labelled placements & $27{,}462{,}421{,}980$ \\
+Pairs rejected by two clean terminal-avoiding paths & $27{,}459{,}084{,}912$ \\
+Pairs remaining for direct cycle examination & $3{,}337{,}068$ \\
+Union rejections at $\Ccyc{8}$ / $\Ccyc{16}$ / $\Ccyc{32}$-only & $1{,}855{,}536\;/\;2{,}989{,}920\;/\;83{,}268$ \\
+Edge subsets at slot~$0$ satisfying $\deg(0)\ge 3$ & $13{,}848{,}665$ \\
+Finishing rejections at $\Ccyc{4}$ / $\Ccyc{8}$ / $\Ccyc{16}$ & $2{,}767{,}764\;/\;8{,}129{,}544\;/\;2{,}453{,}544$ \\
+Legal outputs / distinct matched types / missing types & $497{,}813\;/\;2{,}460\;/\;0$ \\
+\bottomrule
+\end{tabular}
+\caption{Independent width-$4$ traversal in \texttt{referee/replay4-all.txt}. The three finishing rejection counts sum to $13{,}350{,}852$, leaving $497{,}813$ legal outputs.}
+\label{tab:cppcounts}
+\end{table}
+
+Together with Lemma~\ref{lem:gluing}, this proves the width-$4$ local classification and the upper bound in~\eqref{eq:tw4}. We give an additional formal proof of this global upper bound by reflection in Section~\ref{sec:lean}. The local classification also gives the following obstruction.
+
+\begin{theorem}[Boundary and cut-vertex obstruction]\label{thm:cuts}
+Let $G$ be a finite simple graph with $\delta(G)\ge 3$ avoiding $\Ccyc{4},\Ccyc{8},\Ccyc{16},\Ccyc{32}$. For any nonempty connected vertex set $I\subseteq V(G)$, set $P=N_G(I)\setminus I$, and let $F$ be the subgraph on $I\cup P$ retaining precisely the edges of $G$ incident with $I$. If $F$ admits a tree decomposition of width at most~$4$ with a bag containing $P$, then $|P|\in\{3,4\}$, and $|I|\le 15$ if $|P|=3$ while $|I|\le 30$ if $|P|=4$.
+
+In particular, if $|P|=2$, then adding the edge between the two vertices of $P$ produces a graph of treewidth at least~$5$; and if a connected counterexample $G$ has a cut vertex $v$, then every component of $G-v$, together with $v$, has treewidth at least~$5$.
+\end{theorem}
+
+\begin{proof}
+By construction, $(F,I,P)$ is a width-$4$ boundary problem (explicitly partitioned as $V(F)=I\sqcup P$) avoiding $\Ccyc{4},\Ccyc{8},\Ccyc{16},\Ccyc{32}$, so $(F,P)$ belongs to the closed $2{,}460$-type list, giving $|P|\in\{3,4\}$ and the sharp interior bounds $15$ and $30$. For $|P|=2$, a width-$4$ decomposition of $F+e_P$ would contain $P$ in the bag witnessing $e_P$ and remain a valid width-$4$ decomposition of $F$ after deleting $e_P$, impossible. For a cut vertex $v$ ($|P|=1$), the single-vertex set $\{v\}$ automatically lies in some bag, forcing treewidth at least~$5$ on $C\cup\{v\}$ for every component $C$ of $G-v$.
+\end{proof}
+
+\begin{remark}[Why minimal counterexamples need not be $2$-connected a priori]
+If a leaf block meets the remainder of a counterexample at a cut vertex $v$ having degree~$2$ inside the block, deleting the rest of the graph breaks $\delta\ge 3$; conversely, gluing two disjoint copies of such a degree-deficient block at $v$ yields degree~$4$ at $v$ without creating any mixed simple cycle. Theorem~\ref{thm:cuts} rules out all such $1$-cut constructions whenever the proposed leaf block has treewidth at most~$4$, without assuming $2$-connectivity.
+\end{remark}
+
+\subsection{Sharpness at treewidth four (order 122)}\label{subsec:sharp4}
+Construct a $61$-vertex half-graph $F$ from four vertex-disjoint copies of $H_{15}$ (unextended $Z$) and one additional vertex, arranged in a $K_{2,3}$ quotient (Figure~\ref{fig:quotients}(b)), with three degree-$2$ ports $\{0,1,3\}$ having pairwise distances $d_F(0,1)=8$, $d_F(0,3)=11$, and $d_F(1,3)=8$ (explicit adjacency list in \texttt{computation/sharp4.edges}). Take two vertex-disjoint copies of $F$ and join corresponding ports by a $3$-edge matching to obtain a connected simple cubic graph $G_{122}$ on $122$ vertices and $183$ edges.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=1.0,
+  gadget/.style={circle,draw=teal!80!black,fill=teal!75!black,text=white,minimum size=6mm,inner sep=1pt,font=\footnotesize\bfseries},
+  single/.style={circle,draw=black!80,fill=white,minimum size=6mm,inner sep=1pt,font=\footnotesize\bfseries}]
+  % (a) 60-vertex quotient
+  \node[font=\bfseries] at (-1.1,1.6) {(a)};
+  \node[gadget] (g0) at (0,1.4) {$0$};
+  \node[gadget] (g1) at (2.2,1.4) {$1$};
+  \node[gadget] (g2) at (2.2,0) {$2$};
+  \node[gadget] (g3) at (0,0) {$3$};
+  \draw[thick] (g0) to[bend left=14] (g1);
+  \draw[thick] (g0) to[bend right=14] (g1);
+  \draw[thick] (g3) to[bend left=14] (g2);
+  \draw[thick] (g3) to[bend right=14] (g2);
+  \draw[thick] (g1)--(g2) (g3)--(g0);
+
+  % (b) 122-vertex quotient
+  \begin{scope}[xshift=5.2cm]
+    \node[font=\bfseries] at (-1.0,1.6) {(b)};
+    % Left K_{2,3} half: part A = {1,3}, part B = {0,2,4} (4 is singleton)
+    \node[gadget] (l0) at (1.1,1.7) {$0$};
+    \node[gadget] (l1) at (0,0.8) {$1$};
+    \node[gadget] (l2) at (1.1,0.8) {$2$};
+    \node[gadget] (l3) at (2.2,0.8) {$3$};
+    \node[single] (l4) at (1.1,-0.2) {$4$};
+    \draw[thick] (l1)--(l0)--(l3) (l1)--(l2)--(l3) (l1)--(l4)--(l3);
+
+    % Right K_{2,3} half
+    \node[gadget] (r0) at (4.5,1.7) {$5$};
+    \node[gadget] (r1) at (3.4,0.8) {$6$};
+    \node[gadget] (r2) at (4.5,0.8) {$7$};
+    \node[gadget] (r3) at (5.6,0.8) {$8$};
+    \node[single] (r4) at (4.5,-0.2) {$9$};
+    \draw[thick] (r1)--(r0)--(r3) (r1)--(r2)--(r3) (r1)--(r4)--(r3);
+
+    % Three matching edges between halves
+    \draw[very thick,orange!80!black] (l0)--(r0) (l4)--(r4);
+    \draw[very thick,orange!80!black,dashed] (l2) to[bend left=28] (r2);
+  \end{scope}
+\end{tikzpicture}
+\caption{Quotient structures of the sharpness graphs: (a)~$G_{60}$ (four copies of $H_{15}$); (b)~$G_{122}$ (two $K_{2,3}$ halves built from eight copies of $H_{15}$ and two singletons, linked by a $3$-edge matching shown in orange).}
+\label{fig:quotients}
+\end{figure}
+
+\begin{proposition}\label{prop:sharp4}
+The graph $G_{122}$ is connected and cubic, satisfies $\tw(G_{122})=4$, avoids $\Ccyc{4}$, $\Ccyc{8}$, and $\Ccyc{16}$, and contains $\Ccyc{32}$.
+\end{proposition}
+
+\begin{proof}
+Eliminating vertices of $G_{122}$ in descending label order $121,120,\ldots,0$ yields filled degree at most~$4$ at every step, proving $\tw(G_{122})\le 4$. Any cycle crossing the $3$-edge matching uses exactly two matching edges and therefore has length at least $8+8+2=18$. Within each $61$-vertex $K_{2,3}$ half, each of the three $4$-cycles in the quotient traverses $4$ external links plus internal $H_{15}$ distances totaling at least $5+3+5+3+4=20$ (through $\{0,2\}$) or $5+3+0+5+4=17$ (through $\{0,4\}$ or $\{2,4\}$), while every internal cycle of $H_{15}$ avoids $\Ccyc{4},\Ccyc{8}$ and has order at most $15$. Thus $G_{122}$ avoids $\Ccyc{4},\Ccyc{8},\Ccyc{16}$ (verified both by exhaustive DFS and formally in Lean~4 via \texttt{sharp4\_verified}). Combining the avoidance of $\Ccyc{4},\Ccyc{8},\Ccyc{16}$ with~\eqref{eq:tw3} forces $\tw(G_{122})>3$, hence $\tw(G_{122})=4$. (Independently of Theorem~\ref{thm:main}, contracting $12$ disjoint connected branch sets in \texttt{referee/sharp4-certificate.json} produces a $12$-vertex minor with minimum degree~$4$, certifying $\tw(G_{122})\ge 4$ directly.) Finally, concatenating the $16$-vertex path $0,16,15,19,18,14,4,57,56,48,54,50,51,52,49,1$ in the first copy with the reversed shifted path in the second copy via edges $\{1,62\}$ and $\{61,0\}$ exhibits a simple $\Ccyc{32}$.
+\end{proof}
+
+%======================================================================
+\section{Sharp Power-of-Two Bounds for Abelian Lifts}\label{sec:abelian}
+%======================================================================
+
+Let $G$ be a simple graph and $H$ an abelian group (written additively). A \emph{voltage assignment} $\alpha$ assigns $\alpha(xy)\in H$ to each oriented edge $xy$ with $\alpha(yx)=-\alpha(xy)$. The \emph{abelian lift} $G^\alpha$ has vertex set $V(G)\times H$ and edges $(x,s)(y,s+\alpha(xy))$ for every edge $xy\in E(G)$ and every $s\in H$. Each base edge lifts to a matching between its two fibers, so $G^\alpha$ is simple and preserves all vertex degrees.
+
+\subsection{Local dumbbell lemma and upper bound}
+\begin{lemma}[Dumbbell lemma]\label{lem:dumbbell}
+Suppose $G$ contains two vertex-disjoint simple cycles $A,B$ of lengths $a,b$ joined by a simple path $D$ of length $d\ge 1$ meeting $A,B$ only at its endpoints $x\in V(A)$ and $y\in V(B)$. Put $M=a+b+2d$. Then for any abelian group $H$ and any voltage assignment $\alpha$, the lift $G^\alpha$ contains a simple cycle of length $a$, $b$, $M$, or $2M$.
+\end{lemma}
+
+\begin{proof}
+Fix orientations of $A$ (starting at $x$), $B$ (starting at $y$), and $D$ (from $x$ to $y$), with respective voltage sums $u,v,t\in H$. Lifting a fixed simple path from sheet $s$ places every interior vertex at $s$ plus its prefix voltage sum; hence two lifts of the same simple path (or consistently oriented cycle interior) starting from distinct sheets are vertex-disjoint.
+\begin{enumerate}[label=(\arabic*),nosep]
+  \item If $u=0$ or $v=0$, lifting $A$ or $B$ from $(x,0)$ or $(y,0)$ closes on its starting sheet without repeating any base vertex, yielding a simple cycle of length $a$ or $b$.
+  \item If $u,v\neq 0$ and $u=\pm v$, reverse $B$ if necessary so its voltage is $-u$. Lifting $ADBD^{-1}$ from $(x,0)$ visits $x$ at sheets $0,u$ (distinct) and $y$ at sheets $t+u,t$ (distinct), and returns to $(x,0)$. Read from $x$ to $y$, the two traversals of $D$ start at distinct sheets $u$ and $0$, while $A$ and $B$ are traversed once on disjoint base vertices; thus the lift is a simple cycle of length $M$.
+  \item If $u,v\neq 0$ and $u\neq \pm v$, lift the commutator walk
+  \[
+    W \;=\; A\,D\,B\,D^{-1}\,A^{-1}\,D\,B^{-1}\,D^{-1}
+  \]
+  from $(x,0)$. By commutativity of $H$, the total voltage is $0$. Reading every traversal in its fixed forward orientation gives the starting sheets in Table~\ref{tab:sheets}: the four visits to $x$ lie on $0,u,u+v,v$ (pairwise distinct precisely because $u\neq 0$, $v\neq 0$, $u\neq \pm v$), the four visits to $y$ are their translates by $t$, the four copies of $D$ read from $x$ start at $u,u+v,v,0$ (pairwise distinct), the two forward copies of $A$ start at $0,v$ ($v\neq 0$), and the two forward copies of $B$ start at $t+u,t$ ($u\neq 0$). Since $A,B,D$ have pairwise disjoint interiors in $G$, no vertex repeats before closure, giving a simple cycle of length $2M$. \qedhere
+\end{enumerate}
+\end{proof}
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Vertex or forward segment & Sheets visited & Reason for pairwise distinctness \\
+\midrule
+$x$ (before closure) & $0,\ u,\ u+v,\ v$ & $u\neq 0,\ v\neq 0,\ u\neq \pm v$ \\
+$y$ & $t,\ t+u,\ t+u+v,\ t+v$ & Translate of $x$-sheets by $t$ \\
+Four copies of $D$ (from $x$) & $u,\ u+v,\ v,\ 0$ & Pairwise distinct \\
+Two copies of $A$ (forward) & $0,\ v$ & $v\neq 0$ \\
+Two copies of $B$ (forward) & $t+u,\ t$ & $u\neq 0$ \\
+\bottomrule
+\end{tabular}
+\caption{Exact sheet trajectories verifying simplicity of the length-$2M$ commutator lift in Lemma~\ref{lem:dumbbell}.}
+\label{tab:sheets}
+\end{table}
+
+\begin{remark}
+While the dumbbell walk appears in Kelley and Walker~\cite[Proposition~4.4]{KW08} (cf.\ also~\cite{FIS15}), an unqualified assertion of a simple $2M$-cycle fails when $u=0$ or $u=\pm v$: joining two $4$-cycles by a length-$4$ path with voltage $1\in\Z_3$ on one cycle and $0$ elsewhere produces a connected $3$-sheet lift whose only simple cycle lengths are $4$ and $12$ (no simple $32$-cycle). Separating the three voltage cases is therefore essential.
+\end{remark}
+
+\begin{proof}[Proof of Theorem~\ref{thm:abelian}]
+\emph{Upper bound.} Pick any replacement ring $R_i$ of length $L\ge 4$ in $X$. Choose two vertices on $R_i$ at distance $2$ along $R_i$ and take the complementary arc of length $L-2\ge 2$. Since $Q$ is simple, the matching links at these two vertices lead to two distinct rings $R_j,R_k$ different from $R_i$. Together with the arc, these two links form a simple path $D$ of length $(L-2)+2=L$ joining $R_j$ and $R_k$. Applying Lemma~\ref{lem:dumbbell} with $a=b=d=L$ gives $M=4L$ and $2M=8L$, forcing a simple cycle of length $L$, $4L$, or $8L$.
+
+\emph{Sharpness for every $L=2^r$ ($r\ge 2$).} We proceed in four steps.
+
+\smallskip\noindent\emph{Step 1 (High-girth base $Q$).} Let $\Omega$ be the finite set of reduced words of length at most $3L$ over an $L$-letter alphabet (no adjacent equal letters), including the empty word $\varepsilon$. For each letter $i$, pair every word $w$ of length $<3L$ not ending in $i$ with $wi$; these pairs are disjoint for fixed $i$. Define an involution $\sigma_i\in\operatorname{Sym}(\Omega)$ swapping each pair and fixing unpaired words. Let $Q$ be the Cayley graph of the finite group $\langle\sigma_1,\ldots,\sigma_L\rangle$ with edges $\{g,g\sigma_i\}$. Applying any nonempty reduced word $s_1\cdots s_\ell$ ($\ell\le 3L$) to $\varepsilon$ produces that word itself ($\neq\varepsilon$), so the generators are distinct nonidentity involutions and no reduced word of length $\le 3L$ equals the identity. Thus $Q$ is finite, connected, simple, $L$-regular, and has girth $>3L$.
+
+\smallskip\noindent\emph{Step 2 (Cyclic voltages).} Form the cubic replacement $X$, number its $m$ edges $0,\ldots,m-1$ with edge~$0$ lying on a ring, and orient each edge arbitrarily. Set $q=6L+1$, let $H=\Z/q^m\Z$, and assign voltage $q^j$ to oriented edge~$j$. A traversal of the ring containing edge~$0$ has voltage $\equiv\pm 1\pmod{q}$, which is coprime to $q^m$, so its multiples reach all sheets at its base vertex; connectivity of $X$ then implies connectivity of $X^\alpha$. Now let $W$ be the projection to $X$ of any simple cycle in $X^\alpha$ of length at most $6L$, and let $c_j$ be the signed traversal count of edge~$j$ in $W$. Then
+\[
+  \sum_{j=0}^{m-1} c_j q^j \equiv 0 \pmod{q^m},\qquad |c_j|\le 6L < q.
+\]
+Reducing modulo~$q$ forces $c_0=0$; dividing by~$q$ and repeating inductively forces $c_j=0$ for all $j$. Hence every edge used by $W$ is traversed equally often in both directions (at least twice in total). The same radix argument shows that any single ring has nonzero voltage, and no two disjoint rings have equal or opposite voltages.
+
+\smallskip\noindent\emph{Step 3 (Support classification).} Let $F\subseteq X$ be the connected subgraph of edges used by $W$. Because each used edge is traversed at least twice, $|E(F)|\le 3L$. Simplicity of the lifted cycle forbids immediate backtracking in $W$ (including across the cyclic seam), so $\delta(F)\ge 2$. Since $F$ uses at most $3L$ links and $Q$ has girth $>3L$, the used links project to a forest in $Q$; hence every used link is a bridge of $F$, and every simple cycle of $F$ is a complete replacement ring. Three complete rings would require at least $3L+2$ edges to connect, exceeding $|E(F)|\le 3L$. A single ring cannot support a nonreversing balanced walk (any attached tree leaves a degree-$1$ vertex, and on one ring alone a nonreversing walk keeps constant direction, contradicting $c_j=0$). Therefore $F$ contains exactly two complete rings. Contracting each ring to a vertex leaves a finite tree whose only possible leaves are the two contracted rings, i.e.\ a path. Thus $F$ consists of two disjoint rings joined by a single connecting path of length $d\ge 1$.
+
+\smallskip\noindent\emph{Step 4 (Exact short spectrum).} At each endpoint of the connecting path, a nonreversing walk must make an integer number of full laps around that ring in one direction before returning along the path. Because forward and reverse laps balance, each ring receives an even positive number of laps; $4$ laps on one ring and $2$ on the other already cost $6L$ edges before traversing the path. Hence each ring receives exactly $2$ laps in separate visits, separated by $4$ traversals of the connecting path, giving length $4L+4d\le 6L$, i.e.\ $1\le d\le L/2$. Both end-edges of the connecting path are links (as the ring edges already lie in the two rings); since links form a matching, $d=2$ is impossible. Conversely, $d=1$ is realized by any single link, and each $3\le d\le L/2$ is realized by an arc of length $d-2$ in a third ring plus its two incident links. By Step~2, Case~(3) of Lemma~\ref{lem:dumbbell} applies to every such dumbbell, realizing $4L+4d$. Thus the simple cycle spectrum through $6L$ is precisely $\{4L+4\}\cup\{4L+4d : 3\le d\le L/2\}$, which contains no power of two $\le 4L$; the shortest power-of-two cycle is therefore $8L$.
+\end{proof}
+
+At $L=4$, an explicit $509$-sheet cyclic lift of the square replacement of $K_5$ from the script \texttt{abelian\_check.py} gives a concrete connected simple cubic graph on $10{,}180$ vertices avoiding $\Ccyc{4},\Ccyc{8},\Ccyc{16}$ and containing an explicit $\Ccyc{32}$.
+
+%======================================================================
+\section{Exact Cycle Lengths from Expansion and Disjoint Triangles}\label{sec:expansion}
+%======================================================================
+
+In this section we prove Theorem~\ref{thm:expansion} (adapting expander-pruning ideas related to Friedman and Krivelevich~\cite{FK19} and combining them with the fixed-cycle lift interval of MathLab~\cite[Theorem~4.4]{ML26}) and deduce a sublinear balanced separator for triangle-centre quotients. Recall that for a graph $H$ on $n$ vertices, edge expansion at least $\alpha>0$ means $|\partial_H S|\ge\alpha|S|$ whenever $|S|\le n/2$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:expansion}]
+Fix an integer $q\in[24D+12,\,4t/3]$. In particular $t\ge 1$, so $\Delta\le \alpha n/32$; testing a singleton gives $\rho=\alpha/\Delta\le 1$, hence $n\ge 32$. Set $\beta=\alpha/8$ and $K=\alpha n/32$.
+
+\smallskip\noindent\emph{Step 1 (Ball growth and accessible reservoir $R$).} Let $J$ have order $1\le m\le n$, maximum degree at most $\Delta$ and edge expansion at least $\beta$. For a ball $B$ in $J$ with $|B|\le m/2$, at least $\beta|B|$ edges leave $B$. These meet at least $\beta|B|/\Delta=(\rho/8)|B|$ new vertices. If a ball of radius $D/2$ still had size at most $m/2$, this estimate would apply at every preceding step, giving size at least $(1+\rho/8)^{D/2}\ge n>m/2$. Thus every such ball contains strictly more than half the vertices of $J$. Any two intersect, so $\diam(J)\le D$. We use this with $m=n$ for $H$ and with $m=|A|$ for the pruned graphs $H[A]$ below.
+
+Order $V(H)$ by breadth-first search from an arbitrary root. Call a prefix $P$ (including $\varnothing$) \emph{admissible} if there exists $U\supseteq P$ with $|U|\le n/2$, $E_H(P,V(H)\setminus U)=\varnothing$, and $|\partial_H U|\le \beta|U|+K$. The empty prefix is admissible ($U=\varnothing$), while $V(H)$ is not. Let $P$ be the last admissible prefix with witness $U$. By expansion of $H$,
+\[
+  \alpha|U| \le |\partial_H U| \le \beta|U|+K \implies |U| \le \frac{K}{\alpha-\beta} = \frac{n}{28}.
+\]
+Let $R=P\cup\{x\}$ be the next BFS prefix. Since $|R|\le n/28+1<n/2$, every vertex of $R$ lies inside the root's ball of radius $D/2$ in $H$, and shortest paths to the root stay inside $R$; hence $H[R]$ is connected with $\diam(H[R])\le D$.
+
+Now delete $R$ from $H$, and perform up to $t$ individual vertex deletions interspersed with the following \emph{pruning operation} (run exhaustively before each deletion and after the last): whenever the current remaining graph contains a nonempty subset $S$ of at most half its remaining vertices whose boundary inside the remaining graph has size $<\beta|S|$, delete $S$. Let $B$ be the union of all pruned sets, $T$ the set of individually deleted vertices ($|T|\le t$), and $W=R\cup B\cup T$.
+
+We claim that $|W|<n/2$ throughout the entire process. Suppose for contradiction that $|W|$ reaches at least $n/2$ for the first time at some step. Just before that step $|W|<n/2$, and that step deletes either $R$ ($|R|<n/2$), one vertex, or at most half of the remaining vertices, so now $|W|\le (n+n/2)/2=3n/4$. Setting $Z=U\cup W$ gives
+\[
+  \frac{n}{2} \;\le\; |Z| \;\le\; |U|+|W| \;\le\; \frac{n}{28}+\frac{3n}{4} \;=\; \frac{11n}{14}.
+\]
+Hence $|V(H)\setminus Z|\in[\frac{3}{14}n,\frac{n}{2}]$, so expansion of $H$ implies $|\partial_H Z|\ge \frac{3}{14}\alpha n$. On the other hand, $Z=U\cup\{x\}\cup T\cup B$ (as $R\subseteq U\cup\{x\}$), and each pruned set $S_i\subseteq B$ had fewer than $\beta|S_i|$ edges into the then-remaining graph (a superset of $V(H)\setminus Z$). Using $\Delta|T|\le \Delta t\le K$ and $\Delta\le K$ yields
+\[
+  |\partial_H Z| \;\le\; |\partial_H U|+\Delta+\Delta|T|+\beta|B|
+  \;\le\; \alpha n\left[\frac{1}{8}\!\left(\frac{1}{28}+\frac{3}{4}\right)+\frac{3}{32}\right]
+  \;=\; \frac{43}{224}\alpha n \;<\; \frac{48}{224}\alpha n \;=\; \frac{3}{14}\alpha n,
+\]
+a contradiction. Thus the remaining set $A=V(H)\setminus W$ always has $|A|>n/2$, and after exhaustive pruning $H[A]$ has expansion at least $\beta$ and therefore $\diam(H[A])\le D$. Moreover, $E_H(R,A)\neq\varnothing$ at every stage: otherwise $|W|<n/2$ and $|\partial_H W|\le \beta|B|+\Delta|T|\le \beta|W|+K$ would witness admissibility of $R$, contradicting maximality of $P$.
+
+\smallskip\noindent\emph{Step 2 (Adaptive path growth and closure).} Start a path $L$ with a single edge from $R$ to the initial fully pruned remainder $A$, maintaining the invariant that only the first vertex of $L$ lies in $R$ and only the last vertex lies in $A$. At each step, individually delete the current endpoint $v\in A$ of $L$ and prune to obtain $A'\subseteq A\setminus\{v\}$. In the previous graph $H[A]$ (which has diameter $\le D$), take a shortest path from $v$ to $A'$. Its length $d$ satisfies $1\le d\le D$, its interior misses $A'$ by shortestness and misses $L$ since $L\cap A=\{v\}$, so appending it preserves simplicity and the invariant. We may execute up to $t$ such steps.
+
+Whenever $L$ has at least $2$ edges, choose any surviving edge $ab$ with $a\in A$ and $b\in R$, a shortest path $P_A$ in $H[A]$ from the end of $L$ to $a$ (length $\le D$), and a shortest path $P_R$ in $H[R]$ from $b$ to the start of $L$ (length $\le D$). Since $L$ has at least $2$ edges and meets $R$ and $A$ only at its endpoints, $ab\notin E(L)$, so $L\cup P_A\cup\{ab\}\cup P_R$ forms a simple cycle adding $h\le 2D+1$ edges.
+
+\smallskip\noindent\emph{Step 3 (Tracking active transitions and lifting to length $q$).} Call a vertex on a cycle (or an internal vertex of $L$) \emph{active} if the two incident links attach to distinct corners of its triangle. On any simple $r$-cycle in $H$, two consecutive inactive vertices would force the intervening link to share corners at both ends, violating the hypothesis; pairing each inactive vertex with its active successor shows that the number $a$ of active vertices satisfies $2a\ge r$. As in MathLab~\cite[Theorem~4.4]{ML26}, independently traversing either $1$ or $2$ triangle edges at each active vertex and $0$ triangle edges at each inactive vertex lifts an $r$-cycle with $a$ active vertices to simple cycles of \emph{every} integer length in $[r+a,\,r+2a]$, and $2a\ge r$ implies $r+2a\ge \frac{4}{3}(r+a)$.
+
+For the growing path $L$, define $F(L)$ to be the number of edges of $L$ plus the number of active internal vertices of $L$. Initially $F(L)=1$. Each growth step of $d\in[1,D]$ edges turns $d$ vertices internal without altering earlier internal transitions, so $F(L)$ increases by at least $d\ge 1$ and at most $2d\le 2D$. Stop at the first step where $F(L)\ge 3q/4$. Since $3q/4\le t$ and $3q/4>1$, this occurs within $t$ steps and after at least one step (so $L$ has $\ge 2$ edges). Prior to stopping, $F(L)<3q/4$, so at stopping $3q/4\le F(L)<3q/4+2D$. Closing $L$ with $h\le 2D+1$ edges adds $h$ edges and creates at most $h+1\le 2D+2$ new active transitions (including the two endpoints of $L$). The resulting base $r$-cycle satisfies
+\[
+  \frac{3q}{4} \;\le\; r+a \;<\; \frac{3q}{4}+2D+(2D+1)+(2D+2) \;=\; \frac{3q}{4}+6D+3 \;\le\; q,
+\]
+since $q\ge 24D+12$. Hence $r+a < q \le \frac{4}{3}(r+a)\le r+2a$, so $q\in[r+a,\,r+2a]$ is realized by a simple lifted cycle. Finally, if $t\ge 36D+18$, then $4t/3\ge 2(24D+12)$, so the interval $[24D+12,\,4t/3]$ necessarily contains a power of two.
+\end{proof}
+
+\begin{corollary}[Sublinear balanced separator for disjoint triangle quotients]\label{cor:sep}
+Suppose a graph $G$ contains no simple power-of-two cycle and contains a family of pairwise vertex-disjoint triangles, each consisting of one degree-$4$ \emph{centre} and two degree-$3$ vertices, such that every edge of $G$ between two distinct triangles in the family joins a degree-$3$ vertex to a centre. (For example, if the vertices of degree at least~$4$ form an independent set, select two-vertex components of the subgraph induced by degree-$3$ vertices together with chosen degree-$4$ common neighbors that are \emph{pairwise distinct}; under global minimality, distinctness holds automatically by MathLab~\cite[Corollary~4.2]{ML26}.)
+
+Let $H$ be the quotient graph with one vertex per triangle and one edge per inter-triangle link. Then $H$ is simple with $\Delta(H)\le 4$, and every $m$-vertex subgraph $J\subseteq H$ ($m\ge 2$) admits:
+\begin{enumerate}[label=(\alph*),nosep]
+  \item a nonempty subset $S\subseteq V(J)$ with $|S|\le m/2$ satisfying $|\partial_J S|\le 4|S|\sqrt{42000(\log m)/m}$; and
+  \item a partition of $V(J)$ into two sets of sizes in $[m/3,\,2m/3]$ with at most $4\sqrt{63000\,m\log m}$ crossing edges.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+Two distinct inter-triangle links between the same pair of disjoint triangles would yield two distinct common neighbors of their two centres (or opposite-orientation links closing a $4$-cycle), impossible; hence $H$ is simple, and each triangle has at most $4$ external incidences ($\Delta(H)\le 4$). Every inter-triangle link has an unshared corner at its degree-$3$ end.
+
+For (a), if $J$ is disconnected take a smallest component. Otherwise let $\alpha>0$ be the edge expansion of $J$, $\Delta\le 4$ its maximum degree, and $\rho=\alpha/\Delta\le 1$. By Theorem~\ref{thm:expansion}, avoiding power-of-two cycles forces $t<36D+18$, hence $\rho m/32 < 36D+19$. Using $\log(1+\rho/8)\ge \rho/16$ (from $1/(1+x)\ge 1/2$ on $[0,\rho/8]$) gives $D\le 32(\log m)/\rho + 2$, and therefore
+\[
+  \frac{\rho m}{32} \;<\; \frac{1152\log m}{\rho} + 91
+  \implies
+  \rho^2 m \;<\; 36864\log m + 2912\rho \;<\; 41232\log m \;<\; 42000\log m,
+\]
+since $\rho\le 1$ and $\log m\ge \log 2>2/3$. Taking $S$ attaining the minimum boundary ratio gives $|\partial_J S|=\alpha|S|\le 4\rho|S|\le 4|S|\sqrt{42000(\log m)/m}$.
+
+For (b), repeatedly extract the small set $S_i$ from the remaining induced subgraph $J_i$ until at least $m/3$ vertices have been removed. Before the last removal, $|V(J_i)|>2m/3$ and $|S_i|\le |V(J_i)|/2$, leaving both parts in $[m/3,\,2m/3]$. At every step, $|V(J_i)|>2m/3$ implies $(\log|V(J_i)|)/|V(J_i)|\le \frac{3}{2}(\log m)/m$, so the boundary cost per removed vertex is at most $4\sqrt{63000(\log m)/m}$; summing over all removed vertices ($\le m$) bounds the final cut by $4\sqrt{63000\,m\log m}$.
+\end{proof}
+
+%======================================================================
+\section{Formal Verification in Lean~4 and Reproducibility}\label{sec:lean}
+%======================================================================
+
+Both global bounds in Theorem~\ref{thm:main} have Lean~4 formalizations. The two proofs differ in the way finite computations are certified. The release uses Lean \texttt{v4.38.0-rc1} and the Mathlib revision pinned in the Lake manifest. The source directories \texttt{kernel/} and \texttt{reflection/} are relative to \texttt{lean4/}.
+
+\subsection{Common mathematical statements}
+The kernel project uses Mathlib's \texttt{SimpleGraph}. The cycle predicate requires a closed walk satisfying \texttt{IsCycle} whose length in edges equals the specified integer. Treewidth is defined using a finite tree, vertex and edge coverage, connected induced occurrence subgraphs, and the bag size bound $k+1$. The reflection project indexes its tree by a finite ordinal. The file \texttt{EgLean/Bridge.lean} proves that the two width predicates are equivalent for every $k$ by transporting the indexing tree and its bags. The cycle predicates agree by definition.
+
+The two public theorems \texttt{erdos\_gyarfas\_tw3} and \texttt{erdos\_gyarfas\_tw4} thus have the same hypotheses on the graph, with the corresponding width bound. They quantify over nonempty finite vertex types and simple graphs of minimum degree at least three. Neither theorem assumes a supplied elimination order, connectivity, regularity, or a bound on the number of vertices.
+
+\subsection{Proofs with standard axioms}
+The $38$ modules under \texttt{kernel/} have an independent entry point \texttt{Main}. Their axiom dependencies are confined to \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}. This applies to the width-$3$ bound and the classification of every admissible piece, including uniqueness of the type in Theorem~\ref{thm:iso18}. In particular, the isomorphism sends the terminal set onto $\{0,1,2\}$ and the interior onto its complement. The map itself need not be unique. For the converse, the formal catalogue verifies the incidence, degree, connectivity and path data. Section~\ref{sec:tw3} supplies the elimination orders and cycle exclusions establishing realizability of all eighteen specimens.
+
+The formal sharpness witnesses include the degree and connectivity checks, treewidth upper bounds, shorter-cycle exclusions and explicit cycles of lengths $16$ and $32$. The $122$-vertex theorem also rules out width three. For the $60$-vertex example the matching lower bound follows from the minimum-degree argument in Proposition~\ref{prop:sharp3}. The kernel project also proves Lemma~\ref{lem:dumbbell} and the upper bound in Theorem~\ref{thm:abelian}. The sharpness construction for abelian lifts and the expansion results are proved here on paper.
+
+\subsection{Width four by reflection}
+Write $C(P)$ for the Boolean \texttt{checkTw4Closure} evaluated on an array $P$ of candidate pieces. For any such array, \texttt{EgLean.checkTw4Closure\_sound} proves
+\[
+ C(P)=\mathrm{true}\quad\Longrightarrow\quad
+ \bigl(\delta(G)\ge3\ \land\ \tw(G)\le4\bigr)
+ \ \Longrightarrow\
+ \exists d\in\{4,8,16,32\}\ \text{with a copy of }\Ccyc{d}\text{ in }G
+\]
+for each nonempty finite simple graph $G$. This implication and the change of definitions use only the standard axioms above. They can be checked without importing the evaluation of the concrete table.
+
+The checker tests the empty gluing and builds $234{,}360$ labelled placements. It normalizes the first child of least table index, leaving $9{,}810$ first placements. Later choices include repetitions. A proposed path conflict must pass the terminal-path tests, and a proposed cycle must pass an edge and distinctness test. Membership requires an explicit isomorphism checked in both directions. The recursion returns false if it exhausts its fuel before completing a branch. Thus a failure to complete the check cannot discharge the hypothesis of the soundness theorem.
+
+For the actual array of $2{,}460$ pieces, \texttt{EgLeanTw4/Check.lean} proves
+\[
+  \texttt{checkTw4Closure types4Pieces}=\mathrm{true}
+\]
+using a single \texttt{native\_decide}. This is the additional trust assumption in the unconditional width-$4$ result. It relies on Lean's compiler and native evaluation of the checker. The proof of the implication does not rely on this assumption. The release provides separate axiom audits for the implication, the concrete evaluation and the resulting theorem.
+
+The Lean conclusion here is the global cycle bound. The detailed local catalogue, the counts by terminal set and the cut consequences are supported by the enumeration and the arguments of Section~\ref{sec:tw4}. The independent \texttt{C++17} traversal in Table~\ref{tab:cppcounts} uses all first labels. Its larger pair count refers to that traversal alone. The release checks that the embedded Lean data and \texttt{types4.json} have the same pieces in the same order, with the same labelled edges.
+
+%======================================================================
+\begin{thebibliography}{12}
+\raggedright
+
+\bibitem{Bu26}
+M.~C.~Burkhart,
+\emph{Odd-ordered Cayley graphs satisfy Erd\H{o}s--Gy\'arf\'as},
+arXiv:2611.05060 (2026).
+
+\bibitem{Cu26}
+J.-F.~Culus,
+\emph{Power-of-two cycles in projective cubic graphs of large edge-width},
+arXiv:2610.26403 (2026).
+
+\bibitem{DD26}
+G.~Ducoffe and B.~Dumitru,
+\emph{Towards a more structured search for Erd\H{o}s--Gy\'arf\'as counter-examples},
+arXiv:2609.28594 (2026).
+
+\bibitem{Ex14}
+G.~Exoo,
+\emph{Three graphs and the Erd\H{o}s--Gy\'arf\'as conjecture},
+arXiv:1403.5636 (2014).
+
+\bibitem{FIS15}
+J.~Friedman, A.~Izsak, and L.~Silberman,
+\emph{Abelian girth and girth},
+arXiv:1511.03678 (2015).
+
+\bibitem{FK19}
+L.~Friedman and M.~Krivelevich,
+\emph{Cycle lengths in expanding graphs},
+arXiv:1912.11011 (2019).
+
+\bibitem{Ga26}
+D.~Garcia,
+\emph{Small graphs without power-of-two cycles: a lower bound of 24, a correction to a construction of Exoo, and explicit bounds for $f(k)$},
+arXiv:2609.04686 (2026).
+
+\bibitem{HSS24}
+A.~S.~Hegde, R.~B.~Sandeep, and P.~Shashank,
+\emph{Erd\H{o}s--Gy\'arf\'as conjecture on graphs without long induced paths},
+arXiv:2410.22842 (2024).
+
+\bibitem{HS23}
+Z.~Hu and C.~Shen,
+\emph{Erd\H{o}s--Gy\'arf\'as conjecture for $P_{10}$-free graphs},
+arXiv:2308.05675 (2023).
+
+\bibitem{KW08}
+C.~A.~Kelley and J.~L.~Walker,
+\emph{LDPC codes from voltage graphs},
+in \emph{Proc.\ IEEE Int.\ Symp.\ Information Theory (ISIT)}, 2008, Proposition~4.4.
+
+\bibitem{ML26}
+MathLab (C.~Fang, research sponsor),
+\emph{Power-of-two cycles in Petersen covers and sparse graphs},
+Hexagon 2612.01080v1 (2026).
+
+\bibitem{Tr26}
+J.~Tranquilli,
+\emph{A $60$-vertex lower bound for cubic bipartite counterexamples to the Erd\H{o}s--Gy\'arf\'as conjecture},
+arXiv:2608.02675 (2026).
+
+\end{thebibliography}
+
+\end{document}

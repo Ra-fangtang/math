@@ -1,0 +1,8 @@
+k=3 mode=all validated=18 distinct=18 placements=324 first=324
+candidate_pairs=52650 clean_clean_rejected=51306 after_filter=1344
+additional_clean_clean_prunes=6522
+union_rejections 8=1072 16=252
+edge_subset_rejections 4=4038 8=1728 16=150
+unions_by_child_count 0=1 1=324 2=684
+degree_eligible=6625 legal_outputs=709 distinct_outputs=18 missing=0
+CLOSED

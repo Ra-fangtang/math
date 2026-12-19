@@ -1,0 +1,108 @@
+python -B sharp3.py
+n=60, m=90, cubic, width bound 3
+
+Elimination order 3 4 5 6 10 11 12 13 1 2 9 8 18 19 20 21 25 26 27 28 16 17 24 23 33 34 35 36 40 41 42 43 31 32 39 38 48 49 50 51 55 56 57 58 46 47 54 53 0 7 15 22 30 37 45 52 14 29 44 59
+
+C4 absent
+
+C8 absent
+
+C16 [0, 3, 1, 5, 6, 2, 14, 9, 11, 7, 22, 25, 23, 16, 18, 15]
+
+C32 [0, 3, 1, 5, 6, 2, 14, 59, 47, 49, 45, 30, 33, 31, 35, 36, 32, 44, 29, 24, 26, 22, 25, 27, 23, 16, 18, 20, 21, 17, 19, 15]
+regenerated edge list identical (line endings ignored)
+python -B closure.py 3 --dump <scratch>/new.json
+width 3 pieces 18
+calls by number of children [(0, 1), (1, 54), (2, 122)]
+internal vertices | 3 terminals | 4 terminals
+1 1 0
+2 1 0
+3 1 0
+4 1 0
+5 3 0
+6 3 0
+7 2 0
+12 1 0
+13 2 0
+14 2 0
+15 1 0
+regenerated JSON byte-identical e59b4c269e83c84f4a8c4767b141080a387f28a0554cbbb81d89e8850f4ffb40
+python -B sharp4.py
+n=122, m=183, simple connected cubic, descending order width 4, port distances [8, 11, 8]
+
+C4 absent
+
+C8 absent
+
+C16 absent
+
+C32 [0, 16, 15, 19, 18, 14, 4, 57, 56, 48, 54, 50, 51, 52, 49, 1, 62, 110, 113, 112, 111, 115, 109, 117, 118, 65, 75, 79, 80, 76, 77, 61]
+
+C64 [0, 16, 17, 14, 18, 19, 6, 10, 9, 8, 13, 12, 7, 11, 5, 23, 24, 22, 26, 20, 28, 29, 30, 27, 31, 32, 2, 42, 45, 43, 44, 3, 64, 105, 104, 106, 103, 63, 93, 92, 88, 91, 90, 89, 81, 87, 83, 85, 84, 66, 72, 68, 73, 74, 69, 70, 71, 67, 80, 79, 75, 78, 77, 61]
+regenerated edge list identical (line endings ignored)
+python -B closure.py 4 --dump <scratch>/new.json
+width 4 pieces 2460
+calls by number of children [(0, 1), (1, 9810), (2, 34160), (3, 4576), (4, 648)]
+internal vertices | 3 terminals | 4 terminals
+1 1 1
+2 1 2
+3 1 3
+4 1 8
+5 5 35
+6 7 69
+7 6 80
+8 2 77
+9 0 89
+10 0 98
+11 0 154
+12 1 300
+13 2 439
+14 2 392
+15 1 209
+16 0 65
+17 0 19
+18 0 35
+19 0 73
+20 0 99
+21 0 81
+22 0 38
+23 0 8
+25 0 3
+26 0 9
+27 0 16
+28 0 16
+29 0 9
+30 0 3
+regenerated JSON byte-identical bcc2466dcf0e42e7472ef1056a970c7d9f6667e3daab7927ff2f013915225a43
+python -B audit.py
+K3,3 [4]
+Heawood [8]
+sharp [16]
+sharp4 []
+GP(5,2) [8]
+GP(6,1) [4, 8]
+Samples checked 24
+types3.json 18 pieces checked
+3 terminals 18 largest interior 15
+types4.json 2460 pieces checked
+3 terminals 30 largest interior 15
+4 terminals 2430 largest interior 30
+python -B abelian_check.py
+Normalized cyclic dumbbell assignments checked: 30492
+Square tree, exact edge-neutral lifted spectrum through 24: [20]
+Cyclic example: 10180 vertices, connected, simple, cubic. No C4, C8 or C16.
+C32: 6617 7596 7873 6385 7051 242 580 1377 4237 4991 5368 5882 4248 1388 591 253 7062 6396 7884 7607 6628 328 666 1463 4323 5957 5443 5066 4312 1452 655 317
+python -B expansion_check.py
+oriented rings 8184, simple lifts 75762
+Petersen (expansion, large cores, closed paths, trials reaching half or less) ('1', 80, 50, 10)
+K3,3 (expansion, large cores, closed paths, trials reaching half or less) ('5/3', 36, 18, 12)
+prism C6 (expansion, large cores, closed paths, trials reaching half or less) ('2/3', 96, 60, 12)
+GP(7,2) (expansion, large cores, closed paths, trials reaching half or less) ('1', 126, 84, 0)
+Heawood (expansion, large cores, closed paths, trials reaching half or less) ('1', 126, 84, 0)
+python -B replay.py
+width 3 closed 18 types; 324 placements; [(0, 1), (1, 54), (2, 122)]
+first placements processed 2000
+first placements processed 4000
+first placements processed 6000
+first placements processed 8000
+width 4 closed 2460 types; 234360 placements; [(0, 1), (1, 9810), (2, 43700), (3, 4168), (4, 648)]

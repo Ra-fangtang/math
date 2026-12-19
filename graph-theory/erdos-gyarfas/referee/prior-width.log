@@ -1,0 +1,14 @@
+Exoo p.3 K4 replacement of order 24: octahedron minor, tw >= 4
+G78 singleton 0 minor n=16 width-4 elimination False states 632
+G78 singleton 1 minor n=16 width-4 elimination False states 750
+G78 singleton 2 minor n=16 width-4 elimination False states 714
+G78 singleton 3 minor n=16 width-4 elimination False states 714
+G78 singleton 4 minor n=16 width-4 elimination False states 750
+G78 singleton 5 minor n=16 width-4 elimination False states 750
+G78 singleton 6 minor n=16 width-4 elimination False states 714
+G78 singleton 7 minor n=16 width-4 elimination False states 714
+G78 singleton 8 minor n=16 width-4 elimination False states 714
+G78 singleton 9 minor n=16 width-4 elimination False states 714
+G78 singleton 10 minor n=16 width-4 elimination False states 632
+G78 singleton 11 minor n=16 width-4 elimination False states 632
+all orientations and singleton choices have tw >= 5

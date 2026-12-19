@@ -1,0 +1,7 @@
+from empty, distinct 18 placements 324 unions {0: 1, 1: 324, 2: 684} candidate attempts {2: 52650, 3: 7186} legal finishes 709
+path rows 162 guarantee failures 0, strict supersets 72
+types3.json bijection, generated id -> row [0, 1, 2, 4, 3, 5, 6, 8, 7, 9, 10, 11, 12, 13, 14, 15, 16, 17]
+named types {'S': 1, 'T': 1, 'U': 1, 'X': 3, 'Y': 6, 'Z': 6}
+surviving pairs {'strong/weak ST': 72, 'strong/weak TT': 48, 'equal SU': 108, 'strong/weak SU': 216, 'strong/weak TU': 144, 'two Y': 96}
+legal finishes by case {'base -> S': 1, 'single S -> T': 36, 'single T -> U': 6, 'strong/weak ST -> Y': 72, 'strong/weak TT -> Y': 24, 'equal SU -> X': 108, 'strong/weak SU -> Y': 216, 'strong/weak TU -> Y': 72, 'single Y -> Y': 54, 'single X -> X': 18, 'two Y -> Z': 48, 'single Z -> Z': 54}
+no unmatched pair, triple or output

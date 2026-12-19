@@ -1,0 +1,43 @@
+erdos_gyarfas_tw3.{u_1} {V : Type u_1} [Fintype V] [DecidableEq V] [Nonempty V] (G : SimpleGraph V)
+  (hdeg : ∀ (v : V), 3 ≤ G.degree v) (htw : HasTreewidthLe G 3) :
+  HasSimpleCycleOfLen G 4 ∨ HasSimpleCycleOfLen G 8 ∨ HasSimpleCycleOfLen G 16
+EG.Pieces.classification_unique.{u_1} {V : Type u_1} [Fintype V] [DecidableEq V] {G : SimpleGraph V} {I P : Finset V}
+  (B : EG.BoundaryProblem G I P) (D : TreeDecomposition G) (r : D.Node) (width : ∀ (t : D.Node), (D.bag t).card ≤ 4)
+  (contains : P ⊆ D.bag r) (free : ¬EG.Hit G) :
+  ∃! kind, ∃ e, Finset.image (⇑e) P = {0, 1, 2} ∧ Finset.image (⇑e) I = (EG.Pieces.specimen kind).inside.toFinset
+sharp3_verified :
+  (∀ (v : Sharp3.V), sharp3.degree v = 3) ∧
+    sharp3.Connected ∧
+      HasTreewidthLe sharp3 3 ∧
+        ¬HasSimpleCycleOfLen sharp3 4 ∧ ¬HasSimpleCycleOfLen sharp3 8 ∧ HasSimpleCycleOfLen sharp3 16
+sharp4_verified :
+  (∀ (v : Sharp4.V), sharp4.degree v = 3) ∧
+    sharp4.Connected ∧
+      HasTreewidthLe sharp4 4 ∧
+        ¬HasTreewidthLe sharp4 3 ∧
+          ¬HasSimpleCycleOfLen sharp4 4 ∧
+            ¬HasSimpleCycleOfLen sharp4 8 ∧ ¬HasSimpleCycleOfLen sharp4 16 ∧ HasSimpleCycleOfLen sharp4 32
+EG.Voltage.theorem_C.{u_1, u_2, u_3} {V : Type u_1} {U : Type u_2} {H : Type u_3} [DecidableEq V] {G : SimpleGraph V}
+  {Q : SimpleGraph U} [AddCommGroup H] [Nonempty U] {r : ℕ} (hr : 2 ≤ r) (P : EG.Voltage.Replacement Q G (2 ^ r))
+  (α : EG.Voltage.Assignment G H) :
+  HasSimpleCycleOfLen (EG.Voltage.lift α) (2 ^ r) ∨
+    HasSimpleCycleOfLen (EG.Voltage.lift α) (4 * 2 ^ r) ∨ HasSimpleCycleOfLen (EG.Voltage.lift α) (8 * 2 ^ r)
+EG.treewidth_iff_reflection.{u_1} {V : Type u_1} (G : SimpleGraph V) (k : ℕ) :
+  HasTreewidthLe G k ↔ EgLean.HasTreewidthLe G k
+EG.cycle_iff_reflection.{u_1} {V : Type u_1} (G : SimpleGraph V) (n : ℕ) :
+  HasSimpleCycleOfLen G n ↔ EgLean.HasCycleLen G n
+EgLean.checkTw4Closure_sound.{u_1} (pieces : Array EgLean.Tw4.PieceGraph)
+  (hchk : EgLean.Tw4.checkTw4Closure pieces = true) {V : Type u_1} [Fintype V] [DecidableEq V] [Nonempty V]
+  (G : SimpleGraph V) [DecidableRel G.Adj] (hdeg : ∀ (v : V), 3 ≤ G.degree v) (htw : EgLean.HasTreewidthLe G 4) :
+  EgLean.HasCycleLen G 4 ∨ EgLean.HasCycleLen G 8 ∨ EgLean.HasCycleLen G 16 ∨ EgLean.HasCycleLen G 32
+erdos_gyarfas_tw4_of_check.{u_1} (pieces : Array EgLean.Tw4.PieceGraph) (ok : EgLean.Tw4.checkTw4Closure pieces = true)
+  {V : Type u_1} [Fintype V] [DecidableEq V] [Nonempty V] (G : SimpleGraph V) (hdeg : ∀ (v : V), 3 ≤ G.degree v)
+  (htw : HasTreewidthLe G 4) :
+  HasSimpleCycleOfLen G 4 ∨ HasSimpleCycleOfLen G 8 ∨ HasSimpleCycleOfLen G 16 ∨ HasSimpleCycleOfLen G 32
+EgLean.Tw4.tw4_closure_certified : EgLean.Tw4.checkTw4Closure EgLean.Tw4.types4Pieces = true
+EgLean.erdos_gyarfas_treewidth_le_four.{u_1} {V : Type u_1} [Fintype V] [DecidableEq V] [Nonempty V] (G : SimpleGraph V)
+  [DecidableRel G.Adj] (hdeg : ∀ (v : V), 3 ≤ G.degree v) (htw : EgLean.HasTreewidthLe G 4) :
+  EgLean.HasCycleLen G 4 ∨ EgLean.HasCycleLen G 8 ∨ EgLean.HasCycleLen G 16 ∨ EgLean.HasCycleLen G 32
+erdos_gyarfas_tw4.{u_1} {V : Type u_1} [Fintype V] [DecidableEq V] [Nonempty V] (G : SimpleGraph V)
+  (hdeg : ∀ (v : V), 3 ≤ G.degree v) (htw : HasTreewidthLe G 4) :
+  HasSimpleCycleOfLen G 4 ∨ HasSimpleCycleOfLen G 8 ∨ HasSimpleCycleOfLen G 16 ∨ HasSimpleCycleOfLen G 32

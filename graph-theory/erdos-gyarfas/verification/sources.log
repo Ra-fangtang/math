@@ -1,0 +1,15 @@
+38 kernel .lean modules identical to both sources.
+Both kernel edge lists match the paper data.
+Reflection table, umbrella, cycle gluing and tree modules match their original sources.
+All computation sources, graphs and catalogues and the C++17 verifier match the source release.
+C++ replay 3 all matches historical log line for line.
+C++ replay 4 all matches historical log line for line.
+ref-abelian_audit.log matches historical log line for line.
+ref-crosscheck.log matches historical log line for line.
+ref-expansion_audit.log matches historical log line for line.
+ref-gadgets.log matches historical log line for line.
+ref-hand.log matches historical log line for line.
+ref-prior_width.log matches historical log line for line.
+ref-sharp.log matches historical log line for line.
+Clean TeX references, no overfull boxes or missing characters.
+SHA-256 types4.json bcc2466dcf0e42e7472ef1056a970c7d9f6667e3daab7927ff2f013915225a43

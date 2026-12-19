@@ -1,0 +1,81 @@
+⚠ [2536/2674] Replayed Defs
+warning: kernel\Defs.lean: imports `Mathlib.Combinatorics.SimpleGraph.Acyclic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: kernel\Defs.lean: imports `Mathlib.Combinatorics.SimpleGraph.Finite` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: kernel\Defs.lean: imports `Mathlib.Tactic.Tauto` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: kernel\Defs.lean: imports `Mathlib.Tactic.FinCases` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [2540/2674] Replayed Lifting
+warning: kernel\Lifting.lean: imports `Mathlib.Algebra.Group.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+ℹ [2653/2914] Replayed Main
+info: kernel/Main.lean:9:0: 'erdos_gyarfas_tw3' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: kernel/Main.lean:10:0: 'EG.Pieces.section3' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: kernel/Main.lean:11:0: 'EG.Pieces.concrete' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: kernel/Main.lean:12:0: 'EG.Pieces.boundary' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: kernel/Main.lean:13:0: 'EG.Pieces.card_kind' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: kernel/Main.lean:14:0: 'EG.Pieces.closed_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: kernel/Main.lean:15:0: 'EG.Pieces.classification' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: kernel/Main.lean:16:0: 'EG.Pieces.classification_explicit' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: kernel/Main.lean:17:0: 'EG.Pieces.counts' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: kernel/Main.lean:18:0: 'EG.Pieces.kind_eq_of_iso' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: kernel/Main.lean:19:0: 'EG.Pieces.classification_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: kernel/Main.lean:20:0: 'sharp3_verified' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: kernel/Main.lean:21:0: 'EG.prefix_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: kernel/Main.lean:22:0: 'EG.Record.gluing_reduction' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: kernel/Main.lean:23:0: 'sharp4_verified' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: kernel/Main.lean:24:0: 'EG.Voltage.dumbbell' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: kernel/Main.lean:25:0: 'EG.Voltage.theorem_C' depends on axioms: [propext, Classical.choice, Quot.sound]
+⚠ [6847/6880] Replayed EgLean.CycleGluing
+warning: reflection\EgLean\CycleGluing.lean: imports `Mathlib.Combinatorics.SimpleGraph.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: reflection\EgLean\CycleGluing.lean: imports `Mathlib.Combinatorics.SimpleGraph.Acyclic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: reflection\EgLean\CycleGluing.lean: imports `Mathlib.Combinatorics.SimpleGraph.Finite` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: reflection\EgLean\CycleGluing.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [6862/6880] Replayed EgLean.Treewidth4Helpers
+warning: reflection\EgLean\Treewidth4Helpers.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [6864/6880] Replayed EgLean.TreeDecomp
+warning: reflection\EgLean\TreeDecomp.lean: imports `Mathlib.Combinatorics.SimpleGraph.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: reflection\EgLean\TreeDecomp.lean: imports `Mathlib.Combinatorics.SimpleGraph.Acyclic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: reflection\EgLean\TreeDecomp.lean: imports `Mathlib.Combinatorics.SimpleGraph.Finite` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: reflection\EgLean\TreeDecomp.lean: imports `Mathlib.Combinatorics.SimpleGraph.Metric` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: reflection\EgLean\TreeDecomp.lean: imports `Mathlib.Data.Finset.Sort` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: reflection\EgLean\TreeDecomp.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [6866/6880] Replayed EgLean.Treewidth4Core
+warning: reflection\EgLean\Treewidth4Core.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [6868/6880] Replayed EgLean.TreeDecompOrder
+warning: reflection\EgLean\TreeDecompOrder.lean: imports `Mathlib.Data.List.Sort` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: reflection\EgLean\TreeDecompOrder.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: reflection/EgLean/TreeDecompOrder.lean:45:0: automatically included section variable(s) unused in theorem `EgLean.inducedCompOf_isInducedComp`:
+  [Fintype V]
+  [DecidableRel G.Adj]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype V] [DecidableRel G.Adj] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: reflection/EgLean/TreeDecompOrder.lean:102:0: automatically included section variable(s) unused in theorem `EgLean.isInducedComp_disjoint_no_edge`:
+  [Fintype V]
+  [DecidableEq V]
+  [DecidableRel G.Adj]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [Fintype V] [DecidableEq V] [DecidableRel G.Adj] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+⚠ [6870/6880] Replayed EgLean.Treewidth4Sound
+warning: reflection\EgLean\Treewidth4Sound.lean: imports `Mathlib.Tactic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+✔ [6874/6880] Built EgLeanTw4.Check (83s)
+✔ [6876/6880] Built EgLean.Treewidth4 (4.9s)
+ℹ [6878/6880] Built EgLean (7.8s)
+info: reflection/EgLean.lean:18:0: 'EG.treewidth_iff_reflection' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: reflection/EgLean.lean:19:0: 'EG.cycle_iff_reflection' does not depend on any axioms
+info: reflection/EgLean.lean:20:0: 'EgLean.checkTw4Closure_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: reflection/EgLean.lean:21:0: 'erdos_gyarfas_tw4_of_check' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: reflection/EgLean.lean:22:0: 'EgLean.Tw4.tw4_closure_certified' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ EgLean.Tw4.tw4_closure_certified._native.native_decide.ax_1_1]
+info: reflection/EgLean.lean:23:0: 'EgLean.erdos_gyarfas_treewidth_le_four' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ EgLean.Tw4.tw4_closure_certified._native.native_decide.ax_1_1]
+info: reflection/EgLean.lean:24:0: 'erdos_gyarfas_tw4' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ EgLean.Tw4.tw4_closure_certified._native.native_decide.ax_1_1]
+Build completed successfully (6880 jobs).

@@ -1,0 +1,13 @@
+k=4 mode=max validated=2460 distinct=2460 placements=234360 first=9810
+progress=2000 pairs=47048328 after_filter=83060 hits=1422
+progress=4000 pairs=189480132 after_filter=127853 hits=1925
+C32-only sample, child row@slots 1199@0123 1194@0423 mask=0 cycle 0 10 6 11 1 15 16 14 18 5 17 13 21 19 20 2 36 30 34 22 35 31 33 32 4 28 23 29 24 26 25 27
+progress=6000 pairs=427586184 after_filter=141165 hits=2274
+progress=8000 pairs=761585484 after_filter=151508 hits=2408
+candidate_pairs=1146550716 clean_clean_rejected=1146394086 after_filter=156630
+additional_clean_clean_prunes=1942412
+union_rejections 8=102120 16=135066 32=3769
+edge_subset_rejections 4=165614 8=419614 16=119055
+unions_by_child_count 0=1 1=9810 2=34160 3=4576 4=648
+degree_eligible=733441 legal_outputs=29158 distinct_outputs=2460 missing=0
+CLOSED

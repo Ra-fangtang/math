@@ -1,0 +1,63 @@
+Main reaches all 38 local modules. Source token scan passed.
+sharp3  60 vertices, 90 edges, all neighbor entries match
+  source SHA-256  d4cac80ace23b2873641dae8ac656a09639f40662f693f630a60fb3b46cbdd43
+sharp4  122 vertices, 183 edges, all neighbor entries match
+  source SHA-256  d8607241357eecafce19a95cc47629f750b043663bea35e9a88fe241a0d2ca27
+Regeneration matches all five generated Lean modules.
+Defs declarations=52 thmInfo=18
+Reduction declarations=29 thmInfo=23
+Links declarations=36 thmInfo=33
+Width3Pieces declarations=150 thmInfo=52
+Certificate declarations=15 thmInfo=12
+PieceCheck declarations=73 thmInfo=48
+PieceBook declarations=380 thmInfo=306
+Intervals declarations=24 thmInfo=21
+Compatibility declarations=234 thmInfo=226
+GluePaths declarations=150 thmInfo=126
+Children declarations=71 thmInfo=59
+Single declarations=34 thmInfo=34
+Width3Main declarations=14 thmInfo=14
+Catalogue declarations=23 thmInfo=10
+IsoEdges declarations=24 thmInfo=19
+IsoShape declarations=56 thmInfo=25
+IsoRules declarations=74 thmInfo=72
+IsoInduction declarations=26 thmInfo=25
+IsoMap declarations=29 thmInfo=21
+IsoTables declarations=62 thmInfo=62
+IsoNormalize declarations=17 thmInfo=17
+Classification declarations=10 thmInfo=9
+IsoUnique declarations=85 thmInfo=76
+PortDistance declarations=18 thmInfo=15
+Sharp3Data declarations=31 thmInfo=23
+CheckLabels declarations=4 thmInfo=2
+Sharp3Distance declarations=72 thmInfo=17
+Sharp3 declarations=8 thmInfo=8
+Boundary declarations=24 thmInfo=19
+Sharp4Data declarations=31 thmInfo=23
+Sharp4Distance declarations=121 thmInfo=19
+Sharp4 declarations=13 thmInfo=13
+Lifting declarations=27 thmInfo=12
+Collision declarations=4 thmInfo=4
+Dumbbell declarations=30 thmInfo=23
+Rings declarations=19 thmInfo=17
+Abelian declarations=27 thmInfo=13
+Main declarations=0 thmInfo=0
+TOTAL modules=38 declarations=2097 thmInfo=1516 axioms=#[propext, Classical.choice, Quot.sound]
+'erdos_gyarfas_tw3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EG.Pieces.section3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EG.Pieces.concrete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EG.Pieces.boundary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EG.Pieces.card_kind' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EG.Pieces.closed_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EG.Pieces.classification' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EG.Pieces.classification_explicit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EG.Pieces.counts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EG.Pieces.kind_eq_of_iso' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EG.Pieces.classification_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'sharp3_verified' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EG.prefix_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EG.Record.gluing_reduction' depends on axioms: [propext, Classical.choice, Quot.sound]
+'sharp4_verified' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EG.Voltage.dumbbell' depends on axioms: [propext, Classical.choice, Quot.sound]
+'EG.Voltage.theorem_C' depends on axioms: [propext, Classical.choice, Quot.sound]
+PASS

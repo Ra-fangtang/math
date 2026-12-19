@@ -1,0 +1,6 @@
+b 3 count 30 max interior 15 indices [1947]
+b 4 count 2430 max interior 30 indices [2397, 2398, 2399]
+max [(1199, [0, 1, 2, 3]), (1194, [0, 4, 2, 3])] n 37 C4,C8,C16 absent; C32 valid
+min [(13, [1, 0, 2]), (2072, [3, 0, 4, 2])] n 38 C4,C8,C16 absent; C32 valid
+all [(1199, [0, 1, 2, 3]), (1194, [0, 4, 2, 3])] n 37 C4,C8,C16 absent; C32 valid
+synthetic intersecting paths: 5+11=16, no C16 (only 15 vertices)
