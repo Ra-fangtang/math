@@ -4,6 +4,7 @@
 
 *Mathematical problems, proofs, and reproducible computations, organized by subject.*
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25418997.svg)](https://doi.org/10.5281/zenodo.25418997)
 ## 问题索引
 
 | 领域 | 问题 | 已有结果 | 阅读与复核 |
@@ -24,3 +25,5 @@
 | `verification/` | 可复现的检查步骤与运行日志 |
 
 各题按需设置子目录。新增问题时，在对应领域下创建题目目录，并在上方索引中加入一行。
+
+
