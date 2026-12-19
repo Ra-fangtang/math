@@ -4,6 +4,7 @@
 
 *Mathematical problems, proofs, and reproducible computations, organized by subject.*
 
+[![Hexagon](https://img.shields.io/badge/Hexagon-2612.04340-0f766e.svg)](https://hexagonmath.org/2612.04340)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25418997.svg)](https://doi.org/10.5281/zenodo.25418997)
 ## 问题索引
 
