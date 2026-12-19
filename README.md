@@ -8,7 +8,8 @@
 
 | 领域 | 问题 | 已有结果 | 阅读与复核 |
 | --- | --- | --- | --- |
-| 图论 | [Erdős–Gyárfás 猜想](graph-theory/erdos-gyarfas/) | 已证明树宽至多 4 的情形。树宽 3 和 4 的最优上界分别为 16 和 32。 | [论文 PDF](graph-theory/erdos-gyarfas/paper/main.pdf) · [Lean 4](graph-theory/erdos-gyarfas/lean4/) · [![Hexagon](https://img.shields.io/badge/Hexagon-2612.04340-0f766e.svg)](https://hexagonmath.org/2612.04340)|
+| 图论 | [Erdős–Gyárfás 猜想](graph-theory/erdos-gyarfas/) | 已证明树宽至多 4 的情形。树宽 3 和 4 的最优上界分别为 16 和 32。 | [论文 PDF](graph-theory/erdos-gyarfas/paper/main.pdf) · [Lean 4](graph-theory/erdos-gyarfas/lean4/) · [![Hexagon](https://img.shields.io/badge/Hexagon-2612.04340-0f766e.svg)](https://hexagonmath.org/2612.04340)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25418997.svg)](https://doi.org/10.5281/zenodo.25418997)|
 ## 目录约定
 
 每道题使用 `领域/题目/` 两级路径，目录名采用小写英文和连字符，例如 `graph-theory/erdos-gyarfas/`。同一问题的不同结果和后续修订放在同一个题目目录中。
